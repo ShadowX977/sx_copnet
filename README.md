@@ -1,6 +1,4 @@
-<img width="1169" height="856" alt="Strafakte" src="https://github.com/user-attachments/assets/943e5d57-79ed-441e-8ea7-2612ff09111c" />
-<img width="1215" height="923" alt="Neue Akte" src="https://github.com/user-attachments/assets/084521c9-cadf-4c35-9b57-ae37c7e00411" />
-<img width="966" height="716" alt="Hauptbild" src="https://github.com/user-attachments/assets/3d7a807a-2c79-4a6f-b2d6-dc74b600c682" />
+
 # sx_copnet (Qbox)
 
 Kompaktes CopNet Akten- und Strafregister-System für FiveM (Qbox) mit NUI im Schwarz-Grün-Design.
@@ -23,3 +21,7 @@ Kompaktes CopNet Akten- und Strafregister-System für FiveM (Qbox) mit NUI im Sc
    ensure sx_copnet
 
 Ingame kann das System von Spielern mit dem Job police über den Befehl /copnet geöffnet werden.
+
+<img width="1169" height="856" alt="Strafakte" src="https://github.com/user-attachments/assets/943e5d57-79ed-441e-8ea7-2612ff09111c" />
+<img width="1215" height="923" alt="Neue Akte" src="https://github.com/user-attachments/assets/084521c9-cadf-4c35-9b57-ae37c7e00411" />
+<img width="966" height="716" alt="Hauptbild" src="https://github.com/user-attachments/assets/3d7a807a-2c79-4a6f-b2d6-dc74b600c682" />
