@@ -18,3 +18,5 @@ Kompaktes CopNet Akten- und Strafregister-System für FiveM (Qbox) mit NUI im Sc
 3. Trage in deiner `server.cfg` folgendes ein:
    ```cfg
    ensure sx_copnet
+
+Ingame kann das System von Spielern mit dem Job police über den Befehl /copnet geöffnet werden.
