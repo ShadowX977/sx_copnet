@@ -1,27 +1,24 @@
+# CopNet – Police & Records Tablet (Qbox)
 
-# sx_copnet (Qbox)
-
-Kompaktes CopNet Akten- und Strafregister-System für FiveM (Qbox) mit NUI im Schwarz-Grün-Design.
+**CopNet** is a compact, multilingual MDT and records system for law enforcement (`police`) in FiveM (**Qbox**) powered by `oxmysql`. All essential police workflows are combined in a clean tablet interface.
 
 ## Features
-- **Personenübersicht:** Schnelles Filtern nach Vor- oder Nachnamen inklusive Fahndungs-Status (`GESUCHT` / `OK`)
-- **Aktenverwaltung:** Akten anlegen, bearbeiten und löschen (Stammdaten, Job, Wohnadresse, Gewerbe)
-- **Lizenzen:** Umschaltbare Waffenscheine (klein, groß, Jagdschein) und Führerscheine (PKW, LKW, Motorrad, Flug, Boot)
-- **Strafregister:** Taten & Delikte mit Datum, Geldstrafe ($), Hafteinheiten (HE), Status (`Offen` / `Abgeschlossen`) und eigenem Fallbericht-Modal für Sachverhalte
+- **Person Records:** Demographics (name, DOB, phone, job, address, business), wanted status, plus toggles for **weapon licenses** (small, large, hunting) and **driver/vehicle licenses** (car, truck, bike, plane, boat).
+- **Criminal Record:** Track offenses directly inside each profile with fine amount, jail units, date, status (*Open / Closed*), and case report notes.
+- **Criminal Complaints:** Create, filter, edit, and delete complaints including suspect, reporter, date, status, and description.
+- **Law Books:** Manage categories, paragraphs/sections, titles, and full law texts.
+- **Fine Catalog:** Maintain offenses with fines, jail time, and additional notes.
+- **Incident Reports:** Log operations with location, date, units involved, lead officer, and status.
+- **On-Duty Roster (Live):** Real-time list of online police officers with callsign, rank, phone number, and duty status.
+- **Multilingual:** Ready for German, English, French, and Spanish (`DE / EN / FR / ES`).
 
-## Dependencies
-- `qbx_core` (mit aktiver QBCore-Bridge)
+## Requirements
+- `qbx_core` (Qbox Framework)
 - `oxmysql`
+- Database tables (`copnet_akten`, `copnet_anzeigen`, `copnet_gesetze`, `copnet_bussgelder`, `copnet_einsatzberichte`)
 
-## Installation
-1. Lade die Resource herunter und lege den Ordner `sx_copnet` in deinen `resources`-Ordner.
-2. Führe die SQL-Datei `SQL.txt` in deiner Datenbank aus (erstellt die Tabelle `copnet_akten`).
-3. Trage in deiner `server.cfg` folgendes ein:
-   ```cfg
-   ensure sx_copnet
+## Usage
+- Command: `/copnet` (restricted to `police` job)
 
-Ingame kann das System von Spielern mit dem Job police über den Befehl /copnet geöffnet werden.
-
-<img width="1169" height="856" alt="Strafakte" src="https://github.com/user-attachments/assets/943e5d57-79ed-441e-8ea7-2612ff09111c" />
-<img width="1215" height="923" alt="Neue Akte" src="https://github.com/user-attachments/assets/084521c9-cadf-4c35-9b57-ae37c7e00411" />
-<img width="966" height="716" alt="Hauptbild" src="https://github.com/user-attachments/assets/3d7a807a-2c79-4a6f-b2d6-dc74b600c682" />
+<img width="1821" height="1023" alt="image" src="https://github.com/user-attachments/assets/c93862a2-98b5-4157-8594-a32e061a8797" />
+<img width="1084" height="785" alt="image" src="https://github.com/user-attachments/assets/b64a9328-b8fa-4ac5-bc09-7b5811f5c968" />
