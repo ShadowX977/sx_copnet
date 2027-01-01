@@ -2,10 +2,14 @@ fx_version 'cerulean'
 game 'gta5'
 
 author 'ShadowX'
-description 'Kompaktes CopNet Akten-System'
-version '1.0.0'
+description 'Compact CopNet Records System (DE / EN / FR / ES)'
+version '1.1.0'
 
 ui_page 'html/index.html'
+
+shared_scripts {
+    'locales.lua'
+}
 
 client_scripts {
     'client/main.lua'
@@ -18,5 +22,5 @@ server_scripts {
 
 files {
     'html/index.html',
-	'html/hintergrund.png'
+    'html/hintergrund.png'
 }

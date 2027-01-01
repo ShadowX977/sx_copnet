@@ -2,165 +2,598 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>CopNet UI</title>
+    <title>CopNet Tablet</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-        body { display: none; background: transparent; height: 100vh; justify-content: center; align-items: center; user-select: none; }
-        
-        /* HAUPTFENSTER */
-.main-window {
-    width: 700px; 
-    height: 550px; 
-    background-color: #0d0d0d;
-	background-image: linear-gradient(rgba(13, 13, 13, 0.85), rgba(13, 13, 13, 0.85)), url('hintergrund.png');
-    background-size: cover;                  /* Skaliert das Bild passgenau */
-    background-position: center;             /* Zentriert das Bild */
-    background-repeat: no-repeat;
-    border: 2px solid #00ff66;
-    border-radius: 8px; 
-    color: #ffffff; 
-    display: flex; 
-    flex-direction: column;
-    box-shadow: 0 0 25px rgba(0, 255, 102, 0.25); 
-    position: relative;
-}
-        .header {
-            background: #141414; padding: 12px 20px; border-bottom: 1px solid #00ff66;
-            display: flex; justify-content: space-between; align-items: center;
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            display: none;
+            background: transparent;
+            width: 100vw;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            overflow: hidden;
         }
-        .header h2 { color: #00ff66; font-size: 18px; text-transform: uppercase; letter-spacing: 1.5px; }
-        .close-btn { color: #ff4444; font-weight: bold; cursor: pointer; font-size: 16px; }
 
-        .search-container { padding: 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; overflow: hidden; }
-        
+        .tablet-frame {
+            width: 70vw;
+            height: 70vh;
+            min-width: 920px;
+            min-height: 560px;
+            background: linear-gradient(145deg, #1e242e, #0c0f14);
+            border-radius: 34px;
+            padding: 18px 24px 18px 24px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 0 0 2px #2c3545, 0 0 25px rgba(59, 130, 246, 0.18);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+        }
+
+        .tablet-camera {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #080a0f;
+            border: 2px solid #2a3342;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .tablet-camera::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #1e3a5f;
+            top: 1px;
+            left: 1px;
+        }
+
+        .tablet-power {
+            width: 6px;
+            height: 48px;
+            background: #2f394a;
+            border-radius: 4px;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .tablet-power:hover { background: #ef4444; }
+
+        .tablet-screen {
+            flex: 1;
+            height: 100%;
+            background-color: #0f141c;
+            background-image: linear-gradient(rgba(12, 16, 24, 0.88), rgba(12, 16, 24, 0.92)), url('hintergrund.png');
+            background-size: cover;
+            background-position: center;
+            border: 2px solid #334155;
+            border-radius: 16px;
+            color: #e2e8f0;
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 220px;
+            background: rgba(15, 20, 28, 0.97);
+            border-right: 1px solid #2c3a4f;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 12px;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .brand-box {
+            padding-bottom: 12px;
+            margin-bottom: 6px;
+            border-bottom: 1px solid #253042;
+        }
+        .brand-box h2 {
+            color: #60a5fa;
+            font-size: 16px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        .brand-box span {
+            font-size: 10px;
+            color: #94a3b8;
+        }
+
+        .nav-btn {
+            background: #171f2b;
+            color: #cbd5e1;
+            border: 1px solid #283447;
+            padding: 10px 12px;
+            border-radius: 6px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.15s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .nav-btn:hover {
+            background: #1e293b;
+            border-color: #3b82f6;
+            color: #ffffff;
+        }
+        .nav-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #3b82f6;
+            font-weight: 700;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border-top: 1px solid #253042;
+            padding-top: 10px;
+        }
+
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .topbar {
+            background: rgba(18, 24, 34, 0.94);
+            border-bottom: 1px solid #263244;
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .topbar h3 {
+            color: #f1f5f9;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .close-btn {
+            color: #f87171;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            padding: 4px 8px;
+            border: 1px solid #334155;
+            border-radius: 4px;
+            background: #171f2b;
+        }
+        .close-btn:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+        .view-container {
+            flex: 1;
+            padding: 16px;
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .view-container.active { display: flex; }
+
         input, select, textarea {
-            background: #1a1a1a; border: 1px solid #333; color: #fff; padding: 7px 9px;
-            border-radius: 4px; outline: none; font-size: 12px;
+            background: #161e2b;
+            border: 1px solid #334155;
+            color: #f1f5f9;
+            padding: 7px 10px;
+            border-radius: 4px;
+            outline: none;
+            font-size: 12px;
         }
-        input:focus, select:focus, textarea:focus { border-color: #00ff66; }
+        input:focus, select:focus, textarea:focus { border-color: #3b82f6; }
 
-        .btn-group { display: flex; gap: 10px; }
         button {
-            background: #00ff66; color: #000; border: none; padding: 8px 14px;
-            font-weight: bold; border-radius: 4px; cursor: pointer; transition: 0.2s; font-size: 12px; text-transform: uppercase;
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 11px;
+            text-transform: uppercase;
         }
-        button:hover { background: #00cc52; }
-        .btn-secondary { background: #222; color: #fff; border: 1px solid #444; }
-        .btn-secondary:hover { background: #333; }
-        .btn-danger { background: #ff4444; color: #fff; }
-        .btn-danger:hover { background: #cc0000; }
+        button:hover { background: #1d4ed8; }
+        .btn-secondary { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; }
+        .btn-secondary:hover { background: #334155; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-danger:hover { background: #b91c1c; }
 
-        /* PERSONENLISTE AUF DER HAUPTSEITE */
-        .person-list-container {
-            flex: 1; background: #141414; border: 1px solid #222; border-radius: 6px;
-            padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+        .form-row { display: flex; gap: 8px; align-items: center; }
+        .form-group { display: flex; flex-direction: column; gap: 3px; flex: 1; }
+        .form-group label { font-size: 10px; color: #94a3b8; text-transform: uppercase; }
+
+        .list-box {
+            flex: 1;
+            background: rgba(15, 21, 30, 0.9);
+            border: 1px solid #263244;
+            border-radius: 6px;
+            padding: 10px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
-        .person-item {
-            background: #1a1a1a; border: 1px solid #2b2b2b; padding: 10px 14px; border-radius: 4px;
-            display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.15s;
+        .list-item {
+            background: #17202e;
+            border: 1px solid #293548;
+            padding: 10px 14px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.15s;
         }
-        .person-item:hover { background: #242424; border-color: #00ff66; }
-        .person-name { font-weight: bold; font-size: 14px; }
+        .list-item:hover { background: #1e2a3b; border-color: #3b82f6; }
 
         .badge { font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 3px; text-transform: uppercase; }
-        .badge-ok { background: #222; color: #777; border: 1px solid #444; }
-        .badge-wanted { background: #ff4444; color: #000; animation: pulse 1.5s infinite; }
+        .badge-ok { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+        .badge-blue { background: #2563eb; color: #ffffff; }
+        .badge-open { background: #d97706; color: #ffffff; }
+        .badge-wanted { background: #dc2626; color: #ffffff; animation: pulse 1.5s infinite; }
 
-        /* MODAL AKTEN-FENSTER */
+        @keyframes pulse {
+            0% { box-shadow: 0 0 4px #ef4444; }
+            50% { box-shadow: 0 0 14px #ef4444; }
+            100% { box-shadow: 0 0 4px #ef4444; }
+        }
+
+        .notification {
+            display: none;
+            padding: 6px 10px;
+            background: #1e293b;
+            border-left: 4px solid #3b82f6;
+            color: #f1f5f9;
+            font-size: 11px;
+            border-radius: 3px;
+        }
+
+        .split-view {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            overflow: hidden;
+        }
+        .split-left { width: 45%; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+        .split-right { width: 55%; background: rgba(15, 21, 30, 0.94); border: 1px solid #263244; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+        .split-right h4 { color: #60a5fa; font-size: 12px; text-transform: uppercase; border-bottom: 1px solid #263244; padding-bottom: 5px; }
+
         .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-            background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 100;
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
         }
         .akte-window {
-            width: 980px; height: 740px; background: #0d0d0d; border: 2px solid #00ff66;
-            border-radius: 8px; display: flex; flex-direction: column; color: #fff; padding: 16px;
-            box-shadow: 0 0 30px rgba(0,255,102,0.3); position: relative; overflow: hidden;
+            width: 900px;
+            max-width: 92vw;
+            height: 640px;
+            max-height: 90vh;
+            background: #0f141c;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            color: #e2e8f0;
+            padding: 16px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.6);
         }
-
-        .akte-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 8px; margin-bottom: 10px; }
-        .akte-header h3 { color: #00ff66; letter-spacing: 1px; }
+        .akte-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #263244;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+        .akte-header h3 { color: #60a5fa; font-size: 14px; letter-spacing: 1px; }
 
         .wanted-banner {
-            background: #330000; border: 1px solid #ff4444; color: #ff4444; padding: 4px 12px;
-            border-radius: 4px; font-weight: bold; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-size: 11px;
+            background: #2c1215;
+            border: 1px solid #ef4444;
+            color: #f87171;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 11px;
         }
-        .wanted-banner.is-wanted { background: #ff4444; color: #000; animation: pulse 1.5s infinite; }
-
-        @keyframes pulse { 0% { box-shadow: 0 0 5px #ff4444; } 50% { box-shadow: 0 0 20px #ff4444; } 100% { box-shadow: 0 0 5px #ff4444; } }
+        .wanted-banner.is-wanted { background: #dc2626; color: #ffffff; animation: pulse 1.5s infinite; }
 
         .content-body { display: flex; flex: 1; gap: 14px; overflow: hidden; }
-        
-        .left-side { 
-            width: 44%; display: flex; flex-direction: column; gap: 6px; 
-            overflow-x: hidden; overflow-y: hidden;
-        }
-        .right-side { width: 56%; display: flex; flex-direction: column; gap: 6px; }
+        .left-side { width: 44%; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+        .right-side { width: 56%; display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
 
-        .card { background: #141414; border: 1px solid #222; padding: 6px 8px; border-radius: 6px; }
-        .card h4 { color: #00ff66; margin-bottom: 4px; font-size: 10px; text-transform: uppercase; }
-
-        .form-row { display: flex; gap: 6px; }
-        .form-group { margin-bottom: 3px; display: flex; flex-direction: column; gap: 1px; flex: 1; }
-        .form-group label { font-size: 9px; color: #aaa; text-transform: uppercase; }
+        .card { background: #161e2b; border: 1px solid #263244; padding: 8px; border-radius: 6px; }
+        .card h4 { color: #60a5fa; margin-bottom: 4px; font-size: 10px; text-transform: uppercase; }
 
         .license-item { display: flex; justify-content: space-between; margin-bottom: 3px; align-items: center; font-size: 11px; }
         .toggle-btn { padding: 2px 7px; font-size: 10px; border-radius: 3px; cursor: pointer; border: none; font-weight: bold; }
-        .active { background: #00ff66; color: #000; }
-        .inactive { background: #333; color: #777; }
+        .toggle-btn.active { background: #2563eb; color: #ffffff; }
+        .toggle-btn.inactive { background: #334155; color: #94a3b8; }
 
-        .records-list { flex: 1; overflow-y: auto; background: #141414; border: 1px solid #222; border-radius: 6px; padding: 8px; }
-        
+        .records-list { flex: 1; overflow-y: auto; background: #161e2b; border: 1px solid #263244; border-radius: 6px; padding: 8px; }
         .record-card {
-            background: #1a1a1a; border-left: 4px solid #00ff66; padding: 8px;
-            margin-bottom: 6px; border-radius: 3px; display: flex; flex-direction: column; gap: 2px;
-            cursor: pointer; transition: 0.15s;
+            background: #1c2535;
+            border-left: 4px solid #3b82f6;
+            padding: 8px;
+            margin-bottom: 6px;
+            border-radius: 3px;
+            cursor: pointer;
         }
-        .record-card:hover { background: #222; }
-        .record-card.status-open { border-left-color: #ffaa00; }
-        .record-card.status-closed { border-left-color: #00ff66; }
+        .record-card.status-open { border-left-color: #d97706; }
+        .record-header { display: flex; justify-content: space-between; font-size: 10px; color: #94a3b8; border-bottom: 1px solid #283447; padding-bottom: 2px; }
+        .record-title { font-size: 12px; font-weight: bold; color: #f1f5f9; margin-top: 2px; }
+        .add-crime-box { background: #161e2b; border: 1px solid #263244; padding: 8px; border-radius: 6px; display: flex; flex-direction: column; gap: 5px; }
+        .crime-detail-window { width: 580px; height: 480px; background: #0f141c; border: 2px solid #334155; border-radius: 8px; display: flex; flex-direction: column; color: #e2e8f0; padding: 18px; }
 
-        .record-header { display: flex; justify-content: space-between; font-size: 10px; color: #aaa; border-bottom: 1px solid #252525; padding-bottom: 2px; }
-        .record-title { font-size: 12px; font-weight: bold; color: #fff; margin-top: 2px; }
-
-        .status-badge {
-            font-size: 9px; font-weight: bold; padding: 2px 5px; border-radius: 3px; text-transform: uppercase; cursor: pointer;
-        }
-        .badge-open { background: #ffaa00; color: #000; }
-        .badge-closed { background: #00ff66; color: #000; }
-
-        .add-crime-box { background: #141414; border: 1px solid #222; padding: 8px; border-radius: 6px; display: flex; flex-direction: column; gap: 4px; }
-
-        .notification { display: none; padding: 6px 10px; background: #1b1b1b; border-left: 4px solid #00ff66; color: #fff; font-size: 11px; }
-
-        /* MODAL FÜR FALL-DETAILS */
-        .crime-detail-window {
-            width: 600px; height: 500px; background: #0d0d0d; border: 2px solid #00ff66;
-            border-radius: 8px; display: flex; flex-direction: column; color: #fff; padding: 18px;
-            box-shadow: 0 0 30px rgba(0,255,102,0.4);
-        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f141c; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
     </style>
 </head>
 <body>
 
-<!-- HAUPTFENSTER -->
-<div class="main-window">
-    <div class="header">
-        <h2>LSPD // CopNet Database</h2>
-        <span class="close-btn" onclick="closeUI()">[X]</span>
+<div class="tablet-frame">
+    <div class="tablet-camera"></div>
+
+    <div class="tablet-screen">
+        <aside class="sidebar">
+            <div class="brand-box">
+                <h2>CopNet OS</h2>
+                <span id="officerLabel">LSPD Terminal</span>
+            </div>
+
+            <button class="nav-btn active" data-tab="akten" onclick="switchTab('akten', this)">Akten</button>
+            <button class="nav-btn" data-tab="anzeigen" onclick="switchTab('anzeigen', this)">Strafanzeigen</button>
+            <button class="nav-btn" data-tab="gesetze" onclick="switchTab('gesetze', this)">Gesetzesbücher</button>
+            <button class="nav-btn" data-tab="bussgeld" onclick="switchTab('bussgeld', this)">Bußgeldkatalog</button>
+            <button class="nav-btn" data-tab="einsatz" onclick="switchTab('einsatz', this)">Einsatzberichte</button>
+            <button class="nav-btn" data-tab="dienst" onclick="switchTab('dienst', this)">Im Dienst</button>
+
+            <div class="sidebar-footer">
+                <span style="font-size:10px; color:#64748b; text-align:center;" id="clockDisplay">00:00</span>
+                <button class="btn-danger" id="btnLogout" onclick="closeUI()">Abmelden</button>
+            </div>
+        </aside>
+
+        <main class="main-area">
+            <div class="topbar">
+                <h3 id="viewTitle">Personenakten</h3>
+                <span class="close-btn" id="btnCloseTop" onclick="closeUI()">[X]</span>
+            </div>
+
+            <div id="uiNotice" class="notification" style="margin: 8px 16px 0 16px;"></div>
+
+            <!-- 1. AKTEN -->
+            <section id="view-akten" class="view-container active">
+                <div class="form-row">
+                    <input type="text" id="searchId" placeholder="Vor- oder Nachname filtern..." style="flex: 2;" onkeyup="filterPersonList()">
+                    <button style="flex: 0.7;" id="btnNewAkte" onclick="openNewAkte()">+ Neue Akte</button>
+                </div>
+                <div class="list-box" id="mainPersonList"></div>
+            </section>
+
+            <!-- 2. STRAFANZEIGEN -->
+            <section id="view-anzeigen" class="view-container">
+                <div class="split-view">
+                    <div class="split-left">
+                        <div class="form-row">
+                            <input type="text" id="searchAnzeige" placeholder="Anzeige suchen..." style="flex:1;" onkeyup="renderAnzeigen()">
+                            <button id="btnNewAnzeige" onclick="resetAnzeigeForm()">+ Neu</button>
+                        </div>
+                        <div class="list-box" id="anzeigenList"></div>
+                    </div>
+                    <div class="split-right">
+                        <h4 id="anzeigeFormTitle">Strafanzeige verfassen / bearbeiten</h4>
+                        <input type="hidden" id="anzId">
+                        <div class="form-group">
+                            <label id="lblAnzTitle">Betreff / Tatbestand</label>
+                            <input type="text" id="anzTitle" placeholder="z.B. Sachbeschädigung am Fahrzeug">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="lblAnzSuspect">Beschuldigter</label>
+                                <input type="text" id="anzSuspect" placeholder="Name / Unbekannt">
+                            </div>
+                            <div class="form-group">
+                                <label id="lblAnzReporter">Anzeigenerstatter</label>
+                                <input type="text" id="anzReporter" placeholder="Name">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="lblAnzDate">Datum</label>
+                                <input type="text" id="anzDate" placeholder="TT.MM.JJJJ">
+                            </div>
+                            <div class="form-group">
+                                <label id="lblAnzStatus">Status</label>
+                                <select id="anzStatus">
+                                    <option value="Offen">Offen</option>
+                                    <option value="In Bearbeitung">In Bearbeitung</option>
+                                    <option value="Abgeschlossen">Abgeschlossen</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label id="lblAnzDesc">Sachverhalt / Beschreibung</label>
+                            <textarea id="anzDesc" placeholder="Detaillierte Schilderung..." style="flex:1; resize:none;"></textarea>
+                        </div>
+                        <div class="form-row" style="justify-content:space-between;">
+                            <button class="btn-danger" id="btnDelAnzeige" onclick="deleteAnzeige()" style="display:none;">Löschen</button>
+                            <button id="btnSaveAnzeige" onclick="saveAnzeige()">Anzeige Speichern</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. GESETZESBÜCHER -->
+            <section id="view-gesetze" class="view-container">
+                <div class="split-view">
+                    <div class="split-left">
+                        <div class="form-row">
+                            <input type="text" id="searchGesetz" placeholder="§ oder Gesetz suchen..." style="flex:1;" onkeyup="renderGesetze()">
+                            <button id="btnNewGesetz" onclick="resetGesetzForm()">+ Neu</button>
+                        </div>
+                        <div class="list-box" id="gesetzeList"></div>
+                    </div>
+                    <div class="split-right">
+                        <h4 id="gesetzFormTitle">Gesetzesbuch-Eintrag verwalten</h4>
+                        <input type="hidden" id="gesId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="lblGesCat">Gesetzesbuch / Kategorie</label>
+                                <input type="text" id="gesCategory" placeholder="z.B. StGB, StVO, WaffG">
+                            </div>
+                            <div class="form-group" style="flex:0.6;">
+                                <label id="lblGesPara">Paragraph</label>
+                                <input type="text" id="gesParagraph" placeholder="z.B. § 212">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label id="lblGesTitle">Titel</label>
+                            <input type="text" id="gesTitle" placeholder="z.B. Totschlag">
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label id="lblGesContent">Gesetzestext</label>
+                            <textarea id="gesContent" placeholder="Vollständiger Paragraph..." style="flex:1; resize:none;"></textarea>
+                        </div>
+                        <div class="form-row" style="justify-content:space-between;">
+                            <button class="btn-danger" id="btnDelGesetz" onclick="deleteGesetz()" style="display:none;">Löschen</button>
+                            <button id="btnSaveGesetz" onclick="saveGesetz()">Gesetz Speichern</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. BUßGELDKATALOG -->
+            <section id="view-bussgeld" class="view-container">
+                <div class="split-view">
+                    <div class="split-left">
+                        <div class="form-row">
+                            <input type="text" id="searchBussgeld" placeholder="Tatbestand suchen..." style="flex:1;" onkeyup="renderBussgelder()">
+                            <button id="btnNewBussgeld" onclick="resetBussgeldForm()">+ Neu</button>
+                        </div>
+                        <div class="list-box" id="bussgeldList"></div>
+                    </div>
+                    <div class="split-right">
+                        <h4 id="bussgeldFormTitle">Bußgeldkatalog erstellen / bearbeiten</h4>
+                        <input type="hidden" id="bgId">
+                        <div class="form-group">
+                            <label id="lblBgCat">Kategorie</label>
+                            <input type="text" id="bgCategory" placeholder="z.B. StVO, StGB, BtMG">
+                        </div>
+                        <div class="form-group">
+                            <label id="lblBgOffense">Tatbestand</label>
+                            <input type="text" id="bgOffense" placeholder="z.B. Überhöhte Geschwindigkeit innerorts">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="lblBgFine">Geldstrafe ($)</label>
+                                <input type="number" id="bgFine" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label id="lblBgJail">Hafteinheiten (HE)</label>
+                                <input type="number" id="bgJail" placeholder="0">
+                            </div>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label id="lblBgNotes">Zusatzhinweise / Maßnahmen</label>
+                            <textarea id="bgNotes" placeholder="z.B. Führerscheinentzug ab 50 km/h drüber..." style="flex:1; resize:none;"></textarea>
+                        </div>
+                        <div class="form-row" style="justify-content:space-between;">
+                            <button class="btn-danger" id="btnDelBussgeld" onclick="deleteBussgeld()" style="display:none;">Löschen</button>
+                            <button id="btnSaveBussgeld" onclick="saveBussgeld()">Eintrag Speichern</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. EINSATZBERICHTE -->
+            <section id="view-einsatz" class="view-container">
+                <div class="split-view">
+                    <div class="split-left">
+                        <div class="form-row">
+                            <input type="text" id="searchEinsatz" placeholder="Einsatz suchen..." style="flex:1;" onkeyup="renderEinsaetze()">
+                            <button id="btnNewEinsatz" onclick="resetEinsatzForm()">+ Neu</button>
+                        </div>
+                        <div class="list-box" id="einsatzList"></div>
+                    </div>
+                    <div class="split-right">
+                        <h4 id="einsatzFormTitle">Einsatzbericht schreiben / bearbeiten</h4>
+                        <input type="hidden" id="einId">
+                        <div class="form-row">
+                            <div class="form-group" style="flex:1.5;">
+                                <label id="lblEinTitle">Einsatzstichwort / Titel</label>
+                                <input type="text" id="einTitle" placeholder="z.B. Banküberfall Fleeca">
+                            </div>
+                            <div class="form-group">
+                                <label id="lblEinDate">Datum</label>
+                                <input type="text" id="einDate" placeholder="TT.MM.JJJJ">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="lblEinLocation">Einsatzort</label>
+                                <input type="text" id="einLocation" placeholder="z.B. Great Ocean Hwy">
+                            </div>
+                            <div class="form-group">
+                                <label id="lblEinUnits">Beteiligte Einheiten</label>
+                                <input type="text" id="einUnits" placeholder="z.B. 10-1, 10-4">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label id="lblEinStatus">Status</label>
+                            <select id="einStatus">
+                                <option value="Abgeschlossen">Abgeschlossen</option>
+                                <option value="Laufend">Laufend</option>
+                                <option value="Nachermittlung">Nachermittlung</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label id="lblEinReport">Bericht / Ablauf</label>
+                            <textarea id="einReport" placeholder="Ablauf des Einsatzes..." style="flex:1; resize:none;"></textarea>
+                        </div>
+                        <div class="form-row" style="justify-content:space-between;">
+                            <button class="btn-danger" id="btnDelEinsatz" onclick="deleteEinsatz()" style="display:none;">Löschen</button>
+                            <button id="btnSaveEinsatz" onclick="saveEinsatz()">Bericht Speichern</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. MITARBEITER IM DIENST -->
+            <section id="view-dienst" class="view-container">
+                <div class="form-row" style="justify-content:space-between;">
+                    <span style="font-size:12px; color:#94a3b8;" id="dutyHeader">Aktive LSPD-Einheiten (Live-Abruf)</span>
+                    <button class="btn-secondary" id="btnRefreshDuty" onclick="loadDutyEmployees()">Aktualisieren</button>
+                </div>
+                <div class="list-box" id="dutyList"></div>
+            </section>
+        </main>
     </div>
 
-    <div class="search-container">
-        <div class="form-row">
-            <input type="text" id="searchId" placeholder="Vor- oder Nachname filtern..." style="flex: 2;" onkeyup="filterPersonList()">
-            <button class="btn-secondary" style="flex: 1;" onclick="openNewAkte()">+ Neue Akte</button>
-        </div>
-
-        <div id="uiNotice" class="notification"></div>
-
-        <span style="font-size: 11px; color: #aaa; text-transform: uppercase; font-weight: bold;">Registrierte Akten</span>
-        <div class="person-list-container" id="mainPersonList"></div>
-    </div>
+    <div class="tablet-power" id="btnPowerClose" onclick="closeUI()" title="Tablet schließen"></div>
 </div>
 
 <!-- AKTEN-MODAL -->
@@ -169,110 +602,67 @@
         <div class="akte-header">
             <h3 id="modalTitle">AKTENBEARBEITUNG</h3>
             <div id="wantedBtn" class="wanted-banner" onclick="toggleWanted()">FAHNDUNG: NEIN</div>
-            <span class="close-btn" onclick="closeAkteModal()">[Schließen]</span>
+            <span class="close-btn" id="btnCloseAkteModal" onclick="closeAkteModal()">[Schließen]</span>
         </div>
 
         <div class="content-body">
-            <!-- Links: Stammdaten & Lizenzen & Gewerbe -->
             <div class="left-side">
                 <div class="card">
-                    <h4>Stammdaten</h4>
+                    <h4 id="lblPersonalData">Stammdaten</h4>
                     <div class="form-row">
-                        <div class="form-group">
-                            <label>Vorname</label>
-                            <input type="text" id="inputFirstName" placeholder="Vorname">
-                        </div>
-                        <div class="form-group">
-                            <label>Nachname</label>
-                            <input type="text" id="inputLastName" placeholder="Nachname">
-                        </div>
+                        <div class="form-group"><label id="lblFirstName">Vorname</label><input type="text" id="inputFirstName"></div>
+                        <div class="form-group"><label id="lblLastName">Nachname</label><input type="text" id="inputLastName"></div>
                     </div>
-                    
                     <div class="form-row">
-                        <div class="form-group">
-                            <label>Geburtsdatum</label>
-                            <input type="text" id="inputBirthdate" placeholder="DD.MM.YYYY">
-                        </div>
-                        <div class="form-group">
-                            <label>Telefonnummer</label>
-                            <input type="text" id="inputPhone" placeholder="555-...">
-                        </div>
+                        <div class="form-group"><label id="lblBirthdate">Geburtsdatum</label><input type="text" id="inputBirthdate" placeholder="TT.MM.JJJJ"></div>
+                        <div class="form-group"><label id="lblPhone">Telefonnummer</label><input type="text" id="inputPhone" placeholder="555-..."></div>
                     </div>
-
                     <div class="form-row">
-                        <div class="form-group">
-                            <label>Derzeitiger Job</label>
-                            <input type="text" id="inputJob" placeholder="z.B. Mechaniker, Arbeitslos">
-                        </div>
-                        <div class="form-group">
-                            <label>Wohnadresse</label>
-                            <input type="text" id="inputAddress" placeholder="z.B. Groove St. 4">
-                        </div>
+                        <div class="form-group"><label id="lblJob">Job</label><input type="text" id="inputJob"></div>
+                        <div class="form-group"><label id="lblAddress">Wohnadresse</label><input type="text" id="inputAddress"></div>
                     </div>
                 </div>
-
-                <!-- GEWERBE -->
                 <div class="card">
-                    <h4>Gewerbe / Firma</h4>
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <input type="text" id="inputBusiness" placeholder="Eingetragener Firmenname / Gewerbe...">
-                    </div>
+                    <h4 id="lblBusiness">Gewerbe / Firma</h4>
+                    <input type="text" id="inputBusiness" placeholder="Firmenname..." style="width:100%;">
                 </div>
-
-                <!-- WAFFENSCHEINE -->
                 <div class="card">
-                    <h4>Waffenscheine</h4>
-                    <div class="license-item">
-                        <span>Kleiner Waffenschein</span>
-                        <button id="lic-weapon_small" class="toggle-btn inactive" onclick="toggleLic('weapon_small')">NEIN</button>
-                    </div>
-                    <div class="license-item">
-                        <span>Großer Waffenschein</span>
-                        <button id="lic-weapon_large" class="toggle-btn inactive" onclick="toggleLic('weapon_large')">NEIN</button>
-                    </div>
-                    <div class="license-item">
-                        <span>Jagdschein</span>
-                        <button id="lic-weapon_hunting" class="toggle-btn inactive" onclick="toggleLic('weapon_hunting')">NEIN</button>
-                    </div>
+                    <h4 id="lblWeaponLicenses">Waffenscheine</h4>
+                    <div class="license-item"><span id="txtLicWeaponSmall">Kleiner Waffenschein</span><button id="lic-weapon_small" class="toggle-btn inactive" onclick="toggleLic('weapon_small')">NEIN</button></div>
+                    <div class="license-item"><span id="txtLicWeaponLarge">Großer Waffenschein</span><button id="lic-weapon_large" class="toggle-btn inactive" onclick="toggleLic('weapon_large')">NEIN</button></div>
+                    <div class="license-item"><span id="txtLicWeaponHunting">Jagdschein</span><button id="lic-weapon_hunting" class="toggle-btn inactive" onclick="toggleLic('weapon_hunting')">NEIN</button></div>
                 </div>
-
-                <!-- FÜHRERSCHEINE -->
                 <div class="card">
-                    <h4>Führerscheine</h4>
-                    <div class="license-item"><span>PKW</span><button id="lic-driver_car" class="toggle-btn inactive" onclick="toggleLic('driver_car')">NEIN</button></div>
-                    <div class="license-item"><span>LKW</span><button id="lic-driver_truck" class="toggle-btn inactive" onclick="toggleLic('driver_truck')">NEIN</button></div>
-                    <div class="license-item"><span>Motorrad</span><button id="lic-driver_bike" class="toggle-btn inactive" onclick="toggleLic('driver_bike')">NEIN</button></div>
-                    <div class="license-item"><span>Flugscheine</span><button id="lic-driver_plane" class="toggle-btn inactive" onclick="toggleLic('driver_plane')">NEIN</button></div>
-                    <div class="license-item"><span>Bootsführerschein</span><button id="lic-driver_boat" class="toggle-btn inactive" onclick="toggleLic('driver_boat')">NEIN</button></div>
+                    <h4 id="lblDriverLicenses">Führerscheine</h4>
+                    <div class="license-item"><span id="txtLicDriverCar">PKW</span><button id="lic-driver_car" class="toggle-btn inactive" onclick="toggleLic('driver_car')">NEIN</button></div>
+                    <div class="license-item"><span id="txtLicDriverTruck">LKW</span><button id="lic-driver_truck" class="toggle-btn inactive" onclick="toggleLic('driver_truck')">NEIN</button></div>
+                    <div class="license-item"><span id="txtLicDriverBike">Motorrad</span><button id="lic-driver_bike" class="toggle-btn inactive" onclick="toggleLic('driver_bike')">NEIN</button></div>
+                    <div class="license-item"><span id="txtLicDriverPlane">Flugschein</span><button id="lic-driver_plane" class="toggle-btn inactive" onclick="toggleLic('driver_plane')">NEIN</button></div>
+                    <div class="license-item"><span id="txtLicDriverBoat">Bootsführerschein</span><button id="lic-driver_boat" class="toggle-btn inactive" onclick="toggleLic('driver_boat')">NEIN</button></div>
                 </div>
-
-                <div style="display: flex; gap: 8px; margin-top: auto;">
-                    <button onclick="saveAkte()" style="flex: 1;">Akte Speichern</button>
-                    <button class="btn-danger" id="btnDeleteAkte" onclick="deleteAkte()" style="display: none;">Löschen</button>
+                <div class="form-row" style="margin-top:auto;">
+                    <button id="btnSaveAkte" onclick="saveAkte()" style="flex:1;">Akte Speichern</button>
+                    <button class="btn-danger" id="btnDeleteAkte" onclick="deleteAkte()" style="display:none;">Löschen</button>
                 </div>
             </div>
 
-            <!-- Rechts: Strafregister-Einträge -->
             <div class="right-side">
-                <h4 style="color: #00ff66; font-size: 12px;">Strafregister // Taten & Delikte (Klick für Details)</h4>
-                
+                <h4 style="color:#60a5fa; font-size:12px;" id="lblCriminalRecord">Strafregister // Taten & Delikte</h4>
                 <div class="records-list" id="recordsList"></div>
-
-                <!-- Neue Tat hinzufügen -->
                 <div class="add-crime-box">
-                    <span style="font-size: 10px; color: #00ff66; font-weight: bold; text-transform: uppercase;">Neue Tat eintragen</span>
+                    <span style="font-size:10px; color:#60a5fa; font-weight:bold; text-transform:uppercase;" id="lblAddCrime">Neue Tat eintragen</span>
                     <div class="form-row">
-                        <input type="text" id="crimeDesc" placeholder="Delikt / Grund..." style="flex: 2;">
-                        <input type="number" id="crimeFine" placeholder="$ Strafe" style="flex: 1;">
-                        <input type="number" id="crimeJail" placeholder="HE (Haftzeit)" style="flex: 1;">
+                        <input type="text" id="crimeDesc" placeholder="Delikt..." style="flex:2;">
+                        <input type="number" id="crimeFine" placeholder="$ Strafe" style="flex:1;">
+                        <input type="number" id="crimeJail" placeholder="HE" style="flex:0.8;">
                     </div>
                     <div class="form-row">
-                        <input type="text" id="crimeDate" placeholder="Datum (z.B. 12.05.2026)" style="flex: 1;">
-                        <select id="crimeStatus" style="flex: 1;">
-                            <option value="Offen">Status: Offen</option>
-                            <option value="Abgeschlossen">Status: Abgeschlossen</option>
+                        <input type="text" id="crimeDate" placeholder="Datum" style="flex:1;">
+                        <select id="crimeStatus" style="flex:1;">
+                            <option value="Offen">Offen</option>
+                            <option value="Abgeschlossen">Abgeschlossen</option>
                         </select>
-                        <button onclick="addCrime()" style="padding: 6px 10px;">Eintragen</button>
+                        <button id="btnAddCrime" onclick="addCrime()">Eintragen</button>
                     </div>
                 </div>
             </div>
@@ -280,69 +670,254 @@
     </div>
 </div>
 
-<!-- MODAL FÜR FALLBERICHT -->
-<div class="modal-overlay" id="crimeDetailModal" style="z-index: 150;">
+<!-- MODAL FALLBERICHT -->
+<div class="modal-overlay" id="crimeDetailModal" style="z-index:150;">
     <div class="crime-detail-window">
         <div class="akte-header">
             <h3 id="detailCrimeTitle">FALLBERICHT</h3>
-            <span class="close-btn" onclick="closeCrimeDetailModal()">[Schließen]</span>
+            <span class="close-btn" id="btnCloseCrimeModal" onclick="closeCrimeDetailModal()">[Schließen]</span>
         </div>
-
-        <div style="display: flex; flex-direction: column; gap: 10px; flex: 1;">
+        <div style="display:flex; flex-direction:column; gap:10px; flex:1;">
             <div class="form-row">
-                <div class="form-group" style="flex: 2;">
-                    <label>Delikt / Bezeichnung</label>
-                    <input type="text" id="detailCrimeName">
-                </div>
-                <div class="form-group" style="flex: 1;">
-                    <label>Datum</label>
-                    <input type="text" id="detailCrimeDate">
-                </div>
+                <div class="form-group" style="flex:2;"><label id="lblDetailCrime">Delikt</label><input type="text" id="detailCrimeName"></div>
+                <div class="form-group" style="flex:1;"><label id="lblDetailDate">Datum</label><input type="text" id="detailCrimeDate"></div>
             </div>
-
             <div class="form-row">
-                <div class="form-group">
-                    <label>Geldstrafe ($)</label>
-                    <input type="number" id="detailCrimeFine">
-                </div>
-                <div class="form-group">
-                    <label>Hafteinheiten (HE)</label>
-                    <input type="number" id="detailCrimeJail">
-                </div>
-                <div class="form-group">
-                    <label>Status</label>
+                <div class="form-group"><label id="lblDetailFine">Geldstrafe ($)</label><input type="number" id="detailCrimeFine"></div>
+                <div class="form-group"><label id="lblDetailJail">Hafteinheiten (HE)</label><input type="number" id="detailCrimeJail"></div>
+                <div class="form-group"><label id="lblDetailStatus">Status</label>
                     <select id="detailCrimeStatus">
                         <option value="Offen">Offen</option>
                         <option value="Abgeschlossen">Abgeschlossen</option>
                     </select>
                 </div>
             </div>
-
-            <div class="form-group" style="flex: 1; display: flex; flex-direction: column;">
-                <label>Sachverhalt / Fallbeschreibung</label>
-                <textarea id="detailCrimeNotes" placeholder="Schilderung des Tathergangs..." style="flex: 1; resize: none;"></textarea>
+            <div class="form-group" style="flex:1;">
+                <label id="lblDetailNotes">Sachverhalt</label>
+                <textarea id="detailCrimeNotes" style="flex:1; resize:none;"></textarea>
             </div>
-
-            <div style="display: flex; justify-content: space-between; gap: 10px; margin-top: 5px;">
-                <button class="btn-danger" onclick="deleteCrimeFromDetail()">Delikt Löschen</button>
-                <button onclick="saveCrimeDetail()">Änderungen Übernehmen</button>
+            <div class="form-row" style="justify-content:space-between;">
+                <button class="btn-danger" id="btnDeleteCrime" onclick="deleteCrimeFromDetail()">Delikt Löschen</button>
+                <button id="btnApplyCrime" onclick="saveCrimeDetail()">Übernehmen</button>
             </div>
         </div>
     </div>
 </div>
 
 <script>
+    let currentLang = "de";
+    let UI = {};
+    let currentOfficer = "Officer";
     let currentAkte = null;
     let allAktenCache = [];
     let selectedCrimeIndex = null;
+    let anzeigenCache = [];
+    let gesetzeCache = [];
+    let bussgelderCache = [];
+    let einsaetzeCache = [];
+    let activeTab = "akten";
+
+    function updateClock() {
+        const d = new Date();
+        const localeMap = { de: 'de-DE', en: 'en-US', fr: 'fr-FR', es: 'es-ES' };
+        document.getElementById('clockDisplay').innerText = d.toLocaleTimeString(localeMap[currentLang] || 'de-DE', { hour: '2-digit', minute: '2-digit' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function applyLocale(uiData, lang) {
+        UI = uiData || {};
+        currentLang = lang || "de";
+        document.documentElement.lang = currentLang;
+
+        const setText = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.innerText = val; };
+        const setPh = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.placeholder = val; };
+        const setTitle = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.title = val; };
+
+        setText('officerLabel', currentOfficer || UI.brand_sub);
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            const t = btn.getAttribute('data-tab');
+            if (UI['nav_' + t]) btn.innerText = UI['nav_' + t];
+        });
+
+        setText('btnLogout', UI.logout);
+        setTitle('btnPowerClose', UI.close_title);
+        setText('btnCloseTop', UI.close_short);
+        setText('btnCloseAkteModal', UI.close_modal);
+        setText('btnCloseCrimeModal', UI.close_modal);
+        setText('viewTitle', (UI.view_titles && UI.view_titles[activeTab]) || activeTab);
+
+        setPh('searchId', UI.search_person);
+        setText('btnNewAkte', UI.new_akte);
+
+        setPh('searchAnzeige', UI.search_anzeige);
+        setText('btnNewAnzeige', UI.new_btn);
+        setText('anzeigeFormTitle', UI.anzeige_form_title);
+        setText('lblAnzTitle', UI.anzeige_subject);
+        setPh('anzTitle', UI.anzeige_subject_ph);
+        setText('lblAnzSuspect', UI.suspect);
+        setPh('anzSuspect', UI.suspect_ph);
+        setText('lblAnzReporter', UI.reporter);
+        setPh('anzReporter', UI.name_ph);
+        setText('lblAnzDate', UI.date);
+        setPh('anzDate', UI.date_ph);
+        setText('lblAnzStatus', UI.status);
+        setText('lblAnzDesc', UI.description);
+        setPh('anzDesc', UI.description_ph);
+        setText('btnDelAnzeige', UI.delete_btn);
+        setText('btnSaveAnzeige', UI.save_anzeige);
+
+        setPh('searchGesetz', UI.search_gesetz);
+        setText('btnNewGesetz', UI.new_btn);
+        setText('gesetzFormTitle', UI.gesetz_form_title);
+        setText('lblGesCat', UI.gesetz_cat);
+        setPh('gesCategory', UI.gesetz_cat_ph);
+        setText('lblGesPara', UI.paragraph);
+        setPh('gesParagraph', UI.paragraph_ph);
+        setText('lblGesTitle', UI.title);
+        setPh('gesTitle', UI.gesetz_title_ph);
+        setText('lblGesContent', UI.gesetz_content);
+        setPh('gesContent', UI.gesetz_content_ph);
+        setText('btnDelGesetz', UI.delete_btn);
+        setText('btnSaveGesetz', UI.save_gesetz);
+
+        setPh('searchBussgeld', UI.search_bussgeld);
+        setText('btnNewBussgeld', UI.new_btn);
+        setText('bussgeldFormTitle', UI.bussgeld_form_title);
+        setText('lblBgCat', UI.category);
+        setPh('bgCategory', UI.bussgeld_cat_ph);
+        setText('lblBgOffense', UI.offense);
+        setPh('bgOffense', UI.offense_ph);
+        setText('lblBgFine', UI.fine_label);
+        setText('lblBgJail', UI.jail_label);
+        setText('lblBgNotes', UI.notes_label);
+        setPh('bgNotes', UI.notes_ph);
+        setText('btnDelBussgeld', UI.delete_btn);
+        setText('btnSaveBussgeld', UI.save_bussgeld);
+
+        setPh('searchEinsatz', UI.search_einsatz);
+        setText('btnNewEinsatz', UI.new_btn);
+        setText('einsatzFormTitle', UI.einsatz_form_title);
+        setText('lblEinTitle', UI.einsatz_title_label);
+        setPh('einTitle', UI.einsatz_title_ph);
+        setText('lblEinDate', UI.date);
+        setPh('einDate', UI.date_ph);
+        setText('lblEinLocation', UI.location);
+        setPh('einLocation', UI.location_ph);
+        setText('lblEinUnits', UI.units);
+        setPh('einUnits', UI.units_ph);
+        setText('lblEinStatus', UI.status);
+        setText('lblEinReport', UI.report_label);
+        setPh('einReport', UI.report_ph);
+        setText('btnDelEinsatz', UI.delete_btn);
+        setText('btnSaveEinsatz', UI.save_einsatz);
+
+        setText('dutyHeader', UI.duty_header);
+        setText('btnRefreshDuty', UI.refresh);
+
+        setText('lblPersonalData', UI.personal_data);
+        setText('lblFirstName', UI.firstname);
+        setText('lblLastName', UI.lastname);
+        setText('lblBirthdate', UI.birthdate);
+        setPh('inputBirthdate', UI.date_ph);
+        setText('lblPhone', UI.phone);
+        setPh('inputPhone', UI.phone_ph);
+        setText('lblJob', UI.job);
+        setText('lblAddress', UI.address);
+        setText('lblBusiness', UI.business);
+        setPh('inputBusiness', UI.business_ph);
+
+        setText('lblWeaponLicenses', UI.weapon_licenses);
+        setText('txtLicWeaponSmall', UI.lic_weapon_small);
+        setText('txtLicWeaponLarge', UI.lic_weapon_large);
+        setText('txtLicWeaponHunting', UI.lic_weapon_hunting);
+
+        setText('lblDriverLicenses', UI.driver_licenses);
+        setText('txtLicDriverCar', UI.lic_driver_car);
+        setText('txtLicDriverTruck', UI.lic_driver_truck);
+        setText('txtLicDriverBike', UI.lic_driver_bike);
+        setText('txtLicDriverPlane', UI.lic_driver_plane);
+        setText('txtLicDriverBoat', UI.lic_driver_boat);
+
+        setText('btnSaveAkte', UI.save_akte);
+        setText('btnDeleteAkte', UI.delete_btn);
+        setText('lblCriminalRecord', UI.criminal_record);
+        setText('lblAddCrime', UI.add_crime_title);
+        setPh('crimeDesc', UI.crime_ph);
+        setPh('crimeFine', UI.fine_ph);
+        setPh('crimeJail', UI.jail_ph);
+        setPh('crimeDate', UI.date);
+        setText('btnAddCrime', UI.add_crime_btn);
+
+        setText('lblDetailCrime', UI.crime_label);
+        setText('lblDetailDate', UI.date);
+        setText('lblDetailFine', UI.fine_label);
+        setText('lblDetailJail', UI.jail_label);
+        setText('lblDetailStatus', UI.status);
+        setText('lblDetailNotes', UI.facts_label);
+        setText('btnDeleteCrime', UI.delete_crime);
+        setText('btnApplyCrime', UI.apply_btn);
+
+        const setSelectOptions = (id, opts) => {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = "";
+            opts.forEach(([val, label]) => {
+                const o = document.createElement('option');
+                o.value = val;
+                o.text = label;
+                sel.appendChild(o);
+            });
+            if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+        };
+
+        setSelectOptions('anzStatus', [
+            ['Offen', UI.status_open],
+            ['In Bearbeitung', UI.status_progress],
+            ['Abgeschlossen', UI.status_closed]
+        ]);
+        setSelectOptions('einStatus', [
+            ['Abgeschlossen', UI.status_closed],
+            ['Laufend', UI.status_active],
+            ['Nachermittlung', UI.status_followup]
+        ]);
+        setSelectOptions('crimeStatus', [
+            ['Offen', UI.status_open],
+            ['Abgeschlossen', UI.status_closed]
+        ]);
+        setSelectOptions('detailCrimeStatus', [
+            ['Offen', UI.status_open],
+            ['Abgeschlossen', UI.status_closed]
+        ]);
+    }
 
     window.addEventListener('message', (e) => {
         if (e.data.action === "open") {
+            currentOfficer = e.data.officerName || "Officer";
+            applyLocale(e.data.ui, e.data.locale);
             resetAll();
             document.body.style.display = "flex";
             loadMainPersonList();
         }
     });
+
+    function switchTab(tab, btn) {
+        activeTab = tab;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${tab}`).classList.add('active');
+        document.getElementById('viewTitle').innerText = (UI.view_titles && UI.view_titles[tab]) || tab;
+        hideNotice();
+
+        if (tab === 'akten') loadMainPersonList();
+        if (tab === 'anzeigen') loadAnzeigen();
+        if (tab === 'gesetze') loadGesetze();
+        if (tab === 'bussgeld') loadBussgelder();
+        if (tab === 'einsatz') loadEinsaetze();
+        if (tab === 'dienst') loadDutyEmployees();
+    }
 
     function resetAll() {
         document.getElementById('searchId').value = "";
@@ -361,94 +936,57 @@
         const el = document.getElementById('uiNotice');
         el.innerText = msg;
         el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 3500);
     }
 
     function hideNotice() {
         document.getElementById('uiNotice').style.display = 'none';
     }
 
+    // ==================== AKTEN ====================
     function loadMainPersonList() {
         fetch(`https://${GetParentResourceName()}/getAllAkten`, { method: 'POST' })
-        .then(res => res.json())
-        .then(data => {
-            allAktenCache = data || [];
-            renderMainPersonList(allAktenCache);
-        });
+            .then(r => r.json())
+            .then(d => { allAktenCache = d || []; renderMainPersonList(allAktenCache); });
     }
 
     function renderMainPersonList(list) {
-        const container = document.getElementById('mainPersonList');
-        container.innerHTML = "";
-
-        if (list.length === 0) {
-            container.innerHTML = '<p style="color: #666; font-size: 12px; padding: 10px;">Keine Akten vorhanden.</p>';
-            return;
-        }
-
-        list.forEach(person => {
-            const isWanted = person.wanted == 1 || person.wanted === true;
-            const badge = isWanted ? '<span class="badge badge-wanted">GESUCHT</span>' : '<span class="badge badge-ok">OK</span>';
-            
-            container.innerHTML += `
-                <div class="person-item" onclick="openAkteById(${person.id})">
-                    <span class="person-name">${person.lastname}, ${person.firstname}</span>
-                    ${badge}
-                </div>
-            `;
+        const c = document.getElementById('mainPersonList');
+        c.innerHTML = "";
+        if (!list.length) { c.innerHTML = `<p style="color:#64748b; font-size:12px;">${UI.no_akten || ''}</p>`; return; }
+        list.forEach(p => {
+            const w = p.wanted == 1 || p.wanted === true;
+            c.innerHTML += `<div class="list-item" onclick="openAkteById(${p.id})">
+                <span style="font-weight:bold; font-size:13px;">${p.lastname}, ${p.firstname}</span>
+                <span class="badge ${w ? 'badge-wanted' : 'badge-ok'}">${w ? UI.wanted_badge : UI.ok_badge}</span>
+            </div>`;
         });
     }
 
     function filterPersonList() {
-        const val = document.getElementById('searchId').value.toLowerCase();
-        const filtered = allAktenCache.filter(p => 
-            p.firstname.toLowerCase().includes(val) || p.lastname.toLowerCase().includes(val)
-        );
-        renderMainPersonList(filtered);
+        const v = document.getElementById('searchId').value.toLowerCase();
+        renderMainPersonList(allAktenCache.filter(p => p.firstname.toLowerCase().includes(v) || p.lastname.toLowerCase().includes(v)));
     }
 
     function openAkteById(id) {
         fetch(`https://${GetParentResourceName()}/getAkteById`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: id })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data) {
-                currentAkte = data;
-                openAkteModal(false);
-            } else {
-                showNotice("Fehler beim Laden der Akte.");
-            }
-        });
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id })
+        }).then(r => r.json()).then(d => { if (d) { currentAkte = d; openAkteModal(false); } });
     }
 
     function openNewAkte() {
-        hideNotice();
-        const searchVal = document.getElementById('searchId').value.trim();
         currentAkte = {
-            id: null,
-            firstname: searchVal || "",
-            lastname: "",
-            birthdate: "",
-            phone: "",
-            job: "",
-            address: "",
-            business: "",
-            wanted: false,
-            licenses: {
-                weapon_small: false, weapon_large: false, weapon_hunting: false,
-                driver_car: false, driver_truck: false, driver_bike: false, driver_plane: false, driver_boat: false
-            },
+            id: null, firstname: document.getElementById('searchId').value.trim(), lastname: "",
+            birthdate: "", phone: "", job: "", address: "", business: "", wanted: false,
+            licenses: { weapon_small: false, weapon_large: false, weapon_hunting: false, driver_car: false, driver_truck: false, driver_bike: false, driver_plane: false, driver_boat: false },
             crimes: []
         };
         openAkteModal(true);
     }
 
     function openAkteModal(isNew) {
-        document.getElementById('modalTitle').innerText = isNew ? "NEUE AKTE ANLEGEN" : "AKTENBEARBEITUNG";
+        document.getElementById('modalTitle').innerText = isNew ? UI.modal_new_akte : UI.modal_edit_akte;
         document.getElementById('btnDeleteAkte').style.display = isNew ? "none" : "block";
-
         document.getElementById('inputFirstName').value = currentAkte.firstname || "";
         document.getElementById('inputLastName').value = currentAkte.lastname || "";
         document.getElementById('inputBirthdate').value = currentAkte.birthdate || "";
@@ -456,154 +994,79 @@
         document.getElementById('inputJob').value = currentAkte.job || "";
         document.getElementById('inputAddress').value = currentAkte.address || "";
         document.getElementById('inputBusiness').value = currentAkte.business || "";
-
-        renderWantedStatus();
-        renderLicenses();
-        renderCrimes();
-
+        renderWantedStatus(); renderLicenses(); renderCrimes();
         document.getElementById('akteModal').style.display = "flex";
     }
 
-    function closeAkteModal() {
-        document.getElementById('akteModal').style.display = "none";
-    }
-
-    function toggleWanted() {
-        currentAkte.wanted = !currentAkte.wanted;
-        renderWantedStatus();
-    }
-
+    function closeAkteModal() { document.getElementById('akteModal').style.display = "none"; }
+    function toggleWanted() { currentAkte.wanted = !currentAkte.wanted; renderWantedStatus(); }
     function renderWantedStatus() {
-        const btn = document.getElementById('wantedBtn');
-        if (currentAkte.wanted) {
-            btn.className = "wanted-banner is-wanted";
-            btn.innerText = "FAHNDUNG: AKTIV";
-        } else {
-            btn.className = "wanted-banner";
-            btn.innerText = "FAHNDUNG: NEIN";
-        }
+        const b = document.getElementById('wantedBtn');
+        b.className = currentAkte.wanted ? "wanted-banner is-wanted" : "wanted-banner";
+        b.innerText = currentAkte.wanted ? UI.wanted_yes : UI.wanted_no;
     }
 
     function renderLicenses() {
-        const licKeys = ['weapon_small', 'weapon_large', 'weapon_hunting', 'driver_car', 'driver_truck', 'driver_bike', 'driver_plane', 'driver_boat'];
-        licKeys.forEach(key => {
-            const btn = document.getElementById(`lic-${key}`);
-            if (btn) {
-                if (currentAkte.licenses && currentAkte.licenses[key]) {
-                    btn.className = "toggle-btn active"; btn.innerText = "JA";
-                } else {
-                    btn.className = "toggle-btn inactive"; btn.innerText = "NEIN";
-                }
-            }
+        ['weapon_small', 'weapon_large', 'weapon_hunting', 'driver_car', 'driver_truck', 'driver_bike', 'driver_plane', 'driver_boat'].forEach(k => {
+            const b = document.getElementById(`lic-${k}`);
+            const on = currentAkte.licenses && currentAkte.licenses[k];
+            b.className = `toggle-btn ${on ? 'active' : 'inactive'}`;
+            b.innerText = on ? UI.yes : UI.no;
         });
     }
-
-    function toggleLic(type) {
-        if (!currentAkte.licenses) currentAkte.licenses = {};
-        currentAkte.licenses[type] = !currentAkte.licenses[type];
-        renderLicenses();
-    }
+    function toggleLic(k) { currentAkte.licenses[k] = !currentAkte.licenses[k]; renderLicenses(); }
 
     function renderCrimes() {
-        const list = document.getElementById('recordsList');
-        list.innerHTML = "";
-        if (!currentAkte.crimes || currentAkte.crimes.length === 0) {
-            list.innerHTML = '<p style="color: #666; font-size: 12px; padding: 5px;">Keine Taten eingetragen.</p>';
-            return;
-        }
-
-        currentAkte.crimes.forEach((item, index) => {
-            const isClosed = item.status === "Abgeschlossen";
-            const cardClass = isClosed ? "status-closed" : "status-open";
-            const badgeClass = isClosed ? "badge-closed" : "badge-open";
-            const jailText = item.jail ? ` | ${item.jail} HE` : '';
-
-            list.innerHTML += `
-                <div class="record-card ${cardClass}" onclick="openCrimeDetail(${index})">
-                    <div class="record-header">
-                        <span>Datum: ${item.date || 'k.A.'}</span>
-                        <span class="status-badge ${badgeClass}" onclick="event.stopPropagation(); toggleCrimeStatus(${index})">${item.status}</span>
-                    </div>
-                    <div class="record-title">${item.crime}</div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 2px;">
-                        <span style="color:#00ff66; font-weight:bold; font-size: 11px;">$${item.fine}${jailText}</span>
-                        <span style="font-size: 9px; color: #888;">[Details]</span>
-                    </div>
-                </div>
-            `;
+        const l = document.getElementById('recordsList');
+        l.innerHTML = "";
+        if (!currentAkte.crimes || !currentAkte.crimes.length) { l.innerHTML = `<p style="color:#64748b; font-size:12px;">${UI.no_crimes || ''}</p>`; return; }
+        currentAkte.crimes.forEach((it, i) => {
+            const closed = it.status === "Abgeschlossen";
+            const statusLabel = closed ? UI.status_closed : UI.status_open;
+            l.innerHTML += `<div class="record-card ${closed ? '' : 'status-open'}" onclick="openCrimeDetail(${i})">
+                <div class="record-header"><span>${it.date || UI.not_available}</span><span class="badge ${closed ? 'badge-blue' : 'badge-open'}" onclick="event.stopPropagation(); toggleCrimeStatus(${i})">${statusLabel}</span></div>
+                <div class="record-title">${it.crime}</div>
+                <div style="font-size:11px; color:#60a5fa; font-weight:bold;">$${it.fine}${it.jail ? ' | ' + it.jail + ' ' + UI.jail_ph : ''}</div>
+            </div>`;
         });
     }
-
-    function toggleCrimeStatus(index) {
-        currentAkte.crimes[index].status = currentAkte.crimes[index].status === "Abgeschlossen" ? "Offen" : "Abgeschlossen";
-        renderCrimes();
-    }
-
+    function toggleCrimeStatus(i) { currentAkte.crimes[i].status = currentAkte.crimes[i].status === "Abgeschlossen" ? "Offen" : "Abgeschlossen"; renderCrimes(); }
     function addCrime() {
         const crime = document.getElementById('crimeDesc').value.trim();
-        const fine = document.getElementById('crimeFine').value || 0;
-        const jail = document.getElementById('crimeJail').value || 0;
-        const date = document.getElementById('crimeDate').value.trim() || new Date().toLocaleDateString('de-DE');
-        const status = document.getElementById('crimeStatus').value;
-
         if (!crime) return;
-
         currentAkte.crimes.push({
-            crime: crime,
-            fine: fine,
-            jail: jail,
-            date: date,
-            status: status,
-            notes: ""
+            crime, fine: document.getElementById('crimeFine').value || 0, jail: document.getElementById('crimeJail').value || 0,
+            date: document.getElementById('crimeDate').value.trim() || new Date().toLocaleDateString(),
+            status: document.getElementById('crimeStatus').value, notes: ""
         });
-
-        document.getElementById('crimeDesc').value = "";
-        document.getElementById('crimeFine').value = "";
-        document.getElementById('crimeJail').value = "";
-        document.getElementById('crimeDate').value = "";
+        document.getElementById('crimeDesc').value = ""; document.getElementById('crimeFine').value = ""; document.getElementById('crimeJail').value = ""; document.getElementById('crimeDate').value = "";
         renderCrimes();
     }
-
-    function openCrimeDetail(index) {
-        selectedCrimeIndex = index;
-        const crime = currentAkte.crimes[index];
-
-        document.getElementById('detailCrimeTitle').innerText = "FALL: " + crime.crime;
-        document.getElementById('detailCrimeName').value = crime.crime || "";
-        document.getElementById('detailCrimeDate').value = crime.date || "";
-        document.getElementById('detailCrimeFine').value = crime.fine || 0;
-        document.getElementById('detailCrimeJail').value = crime.jail || 0;
-        document.getElementById('detailCrimeStatus').value = crime.status || "Offen";
-        document.getElementById('detailCrimeNotes').value = crime.notes || "";
-
+    function openCrimeDetail(i) {
+        selectedCrimeIndex = i; const c = currentAkte.crimes[i];
+        document.getElementById('detailCrimeTitle').innerText = (UI.crime_prefix || "") + c.crime;
+        document.getElementById('detailCrimeName').value = c.crime || "";
+        document.getElementById('detailCrimeDate').value = c.date || "";
+        document.getElementById('detailCrimeFine').value = c.fine || 0;
+        document.getElementById('detailCrimeJail').value = c.jail || 0;
+        document.getElementById('detailCrimeStatus').value = c.status || "Offen";
+        document.getElementById('detailCrimeNotes').value = c.notes || "";
         document.getElementById('crimeDetailModal').style.display = "flex";
     }
-
-    function closeCrimeDetailModal() {
-        document.getElementById('crimeDetailModal').style.display = "none";
-        selectedCrimeIndex = null;
-    }
-
+    function closeCrimeDetailModal() { document.getElementById('crimeDetailModal').style.display = "none"; selectedCrimeIndex = null; }
     function saveCrimeDetail() {
         if (selectedCrimeIndex === null) return;
-
-        currentAkte.crimes[selectedCrimeIndex].crime = document.getElementById('detailCrimeName').value.trim();
-        currentAkte.crimes[selectedCrimeIndex].date = document.getElementById('detailCrimeDate').value.trim();
-        currentAkte.crimes[selectedCrimeIndex].fine = document.getElementById('detailCrimeFine').value || 0;
-        currentAkte.crimes[selectedCrimeIndex].jail = document.getElementById('detailCrimeJail').value || 0;
-        currentAkte.crimes[selectedCrimeIndex].status = document.getElementById('detailCrimeStatus').value;
-        currentAkte.crimes[selectedCrimeIndex].notes = document.getElementById('detailCrimeNotes').value;
-
-        closeCrimeDetailModal();
-        renderCrimes();
+        currentAkte.crimes[selectedCrimeIndex] = {
+            crime: document.getElementById('detailCrimeName').value.trim(),
+            date: document.getElementById('detailCrimeDate').value.trim(),
+            fine: document.getElementById('detailCrimeFine').value || 0,
+            jail: document.getElementById('detailCrimeJail').value || 0,
+            status: document.getElementById('detailCrimeStatus').value,
+            notes: document.getElementById('detailCrimeNotes').value
+        };
+        closeCrimeDetailModal(); renderCrimes();
     }
-
-    function deleteCrimeFromDetail() {
-        if (selectedCrimeIndex === null) return;
-        currentAkte.crimes.splice(selectedCrimeIndex, 1);
-        closeCrimeDetailModal();
-        renderCrimes();
-    }
+    function deleteCrimeFromDetail() { if (selectedCrimeIndex !== null) { currentAkte.crimes.splice(selectedCrimeIndex, 1); closeCrimeDetailModal(); renderCrimes(); } }
 
     function saveAkte() {
         currentAkte.firstname = document.getElementById('inputFirstName').value.trim();
@@ -613,50 +1076,257 @@
         currentAkte.job = document.getElementById('inputJob').value.trim();
         currentAkte.address = document.getElementById('inputAddress').value.trim();
         currentAkte.business = document.getElementById('inputBusiness').value.trim();
-
-        if (!currentAkte.firstname || !currentAkte.lastname) {
-            showNotice("Vor- und Nachname müssen ausgefüllt sein!");
-            return;
-        }
-
+        if (!currentAkte.firstname || !currentAkte.lastname) { showNotice(UI.notice_name_req); return; }
         fetch(`https://${GetParentResourceName()}/saveAkte`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(currentAkte)
-        })
-        .then(res => res.json())
-        .then(() => {
-            closeAkteModal();
-            showNotice("Akte von " + currentAkte.firstname + " " + currentAkte.lastname + " gespeichert.");
-            loadMainPersonList();
-        });
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(currentAkte)
+        }).then(() => { closeAkteModal(); showNotice(UI.notice_akte_saved); loadMainPersonList(); });
     }
-
     function deleteAkte() {
         if (!currentAkte || !currentAkte.id) return;
-        
         fetch(`https://${GetParentResourceName()}/deleteAkte`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: currentAkte.id })
-        })
-        .then(res => res.json())
-        .then(() => {
-            closeAkteModal();
-            showNotice("Akte gelöscht.");
-            loadMainPersonList();
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: currentAkte.id })
+        }).then(() => { closeAkteModal(); showNotice(UI.notice_akte_deleted); loadMainPersonList(); });
+    }
+
+    // ==================== STRAFANZEIGEN ====================
+    function loadAnzeigen() {
+        fetch(`https://${GetParentResourceName()}/getAnzeigen`, { method: 'POST' })
+            .then(r => r.json()).then(d => { anzeigenCache = d || []; renderAnzeigen(); });
+    }
+    function renderAnzeigen() {
+        const q = document.getElementById('searchAnzeige').value.toLowerCase();
+        const box = document.getElementById('anzeigenList'); box.innerHTML = "";
+        anzeigenCache.filter(a => a.title.toLowerCase().includes(q) || a.suspect.toLowerCase().includes(q)).forEach(a => {
+            const closed = a.status === 'Abgeschlossen';
+            const statusLabel = closed ? UI.status_closed : (a.status === 'In Bearbeitung' ? UI.status_progress : UI.status_open);
+            box.innerHTML += `<div class="list-item" onclick="editAnzeige(${a.id})">
+                <div><div style="font-weight:bold; font-size:12px;">${a.title}</div><div style="font-size:10px; color:#94a3b8;">${a.suspect || UI.unknown} | ${a.date}</div></div>
+                <span class="badge ${closed ? 'badge-blue' : 'badge-open'}">${statusLabel}</span>
+            </div>`;
         });
+    }
+    function editAnzeige(id) {
+        const a = anzeigenCache.find(x => x.id === id); if (!a) return;
+        document.getElementById('anzId').value = a.id;
+        document.getElementById('anzTitle').value = a.title;
+        document.getElementById('anzSuspect').value = a.suspect;
+        document.getElementById('anzReporter').value = a.reporter;
+        document.getElementById('anzDate').value = a.date;
+        document.getElementById('anzStatus').value = a.status;
+        document.getElementById('anzDesc').value = a.description;
+        document.getElementById('btnDelAnzeige').style.display = "block";
+    }
+    function resetAnzeigeForm() {
+        ['anzId','anzTitle','anzSuspect','anzReporter','anzDesc'].forEach(id => document.getElementById(id).value = "");
+        document.getElementById('anzDate').value = new Date().toLocaleDateString();
+        document.getElementById('anzStatus').value = "Offen";
+        document.getElementById('btnDelAnzeige').style.display = "none";
+    }
+    function saveAnzeige() {
+        const data = {
+            id: document.getElementById('anzId').value ? Number(document.getElementById('anzId').value) : null,
+            title: document.getElementById('anzTitle').value.trim(),
+            suspect: document.getElementById('anzSuspect').value.trim(),
+            reporter: document.getElementById('anzReporter').value.trim(),
+            officer: currentOfficer,
+            date: document.getElementById('anzDate').value.trim() || new Date().toLocaleDateString(),
+            status: document.getElementById('anzStatus').value,
+            description: document.getElementById('anzDesc').value.trim()
+        };
+        if (!data.title) { showNotice(UI.notice_subject_req); return; }
+        fetch(`https://${GetParentResourceName()}/saveAnzeige`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+        }).then(() => { showNotice(UI.notice_anzeige_saved); resetAnzeigeForm(); loadAnzeigen(); });
+    }
+    function deleteAnzeige() {
+        const id = Number(document.getElementById('anzId').value); if (!id) return;
+        fetch(`https://${GetParentResourceName()}/deleteAnzeige`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id })
+        }).then(() => { showNotice(UI.notice_anzeige_deleted); resetAnzeigeForm(); loadAnzeigen(); });
+    }
+
+    // ==================== GESETZESBÜCHER ====================
+    function loadGesetze() {
+        fetch(`https://${GetParentResourceName()}/getGesetze`, { method: 'POST' })
+            .then(r => r.json()).then(d => { gesetzeCache = d || []; renderGesetze(); });
+    }
+    function renderGesetze() {
+        const q = document.getElementById('searchGesetz').value.toLowerCase();
+        const box = document.getElementById('gesetzeList'); box.innerHTML = "";
+        gesetzeCache.filter(g => g.title.toLowerCase().includes(q) || g.paragraph.toLowerCase().includes(q) || g.category.toLowerCase().includes(q)).forEach(g => {
+            box.innerHTML += `<div class="list-item" onclick="editGesetz(${g.id})">
+                <div><div style="font-weight:bold; font-size:12px;">${g.paragraph} - ${g.title}</div><div style="font-size:10px; color:#60a5fa;">${g.category}</div></div>
+            </div>`;
+        });
+    }
+    function editGesetz(id) {
+        const g = gesetzeCache.find(x => x.id === id); if (!g) return;
+        document.getElementById('gesId').value = g.id;
+        document.getElementById('gesCategory').value = g.category;
+        document.getElementById('gesParagraph').value = g.paragraph;
+        document.getElementById('gesTitle').value = g.title;
+        document.getElementById('gesContent').value = g.content;
+        document.getElementById('btnDelGesetz').style.display = "block";
+    }
+    function resetGesetzForm() {
+        ['gesId','gesCategory','gesParagraph','gesTitle','gesContent'].forEach(id => document.getElementById(id).value = "");
+        document.getElementById('btnDelGesetz').style.display = "none";
+    }
+    function saveGesetz() {
+        const data = {
+            id: document.getElementById('gesId').value ? Number(document.getElementById('gesId').value) : null,
+            category: document.getElementById('gesCategory').value.trim() || "StGB",
+            paragraph: document.getElementById('gesParagraph').value.trim(),
+            title: document.getElementById('gesTitle').value.trim(),
+            content: document.getElementById('gesContent').value.trim()
+        };
+        if (!data.title) { showNotice(UI.notice_title_req); return; }
+        fetch(`https://${GetParentResourceName()}/saveGesetz`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+        }).then(() => { showNotice(UI.notice_gesetz_saved); resetGesetzForm(); loadGesetze(); });
+    }
+    function deleteGesetz() {
+        const id = Number(document.getElementById('gesId').value); if (!id) return;
+        fetch(`https://${GetParentResourceName()}/deleteGesetz`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id })
+        }).then(() => { showNotice(UI.notice_gesetz_deleted); resetGesetzForm(); loadGesetze(); });
+    }
+
+    // ==================== BUßGELDKATALOG ====================
+    function loadBussgelder() {
+        fetch(`https://${GetParentResourceName()}/getBussgelder`, { method: 'POST' })
+            .then(r => r.json()).then(d => { bussgelderCache = d || []; renderBussgelder(); });
+    }
+    function renderBussgelder() {
+        const q = document.getElementById('searchBussgeld').value.toLowerCase();
+        const box = document.getElementById('bussgeldList'); box.innerHTML = "";
+        bussgelderCache.filter(b => b.offense.toLowerCase().includes(q) || b.category.toLowerCase().includes(q)).forEach(b => {
+            box.innerHTML += `<div class="list-item" onclick="editBussgeld(${b.id})">
+                <div><div style="font-weight:bold; font-size:12px;">${b.offense}</div><div style="font-size:10px; color:#94a3b8;">${b.category}</div></div>
+                <span class="badge badge-blue">$${b.fine}${b.jail ? ' | ' + b.jail + ' ' + UI.jail_ph : ''}</span>
+            </div>`;
+        });
+    }
+    function editBussgeld(id) {
+        const b = bussgelderCache.find(x => x.id === id); if (!b) return;
+        document.getElementById('bgId').value = b.id;
+        document.getElementById('bgCategory').value = b.category;
+        document.getElementById('bgOffense').value = b.offense;
+        document.getElementById('bgFine').value = b.fine;
+        document.getElementById('bgJail').value = b.jail;
+        document.getElementById('bgNotes').value = b.notes;
+        document.getElementById('btnDelBussgeld').style.display = "block";
+    }
+    function resetBussgeldForm() {
+        ['bgId','bgCategory','bgOffense','bgFine','bgJail','bgNotes'].forEach(id => document.getElementById(id).value = "");
+        document.getElementById('btnDelBussgeld').style.display = "none";
+    }
+    function saveBussgeld() {
+        const data = {
+            id: document.getElementById('bgId').value ? Number(document.getElementById('bgId').value) : null,
+            category: document.getElementById('bgCategory').value.trim() || "StVO",
+            offense: document.getElementById('bgOffense').value.trim(),
+            fine: document.getElementById('bgFine').value || 0,
+            jail: document.getElementById('bgJail').value || 0,
+            notes: document.getElementById('bgNotes').value.trim()
+        };
+        if (!data.offense) { showNotice(UI.notice_offense_req); return; }
+        fetch(`https://${GetParentResourceName()}/saveBussgeld`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+        }).then(() => { showNotice(UI.notice_bussgeld_saved); resetBussgeldForm(); loadBussgelder(); });
+    }
+    function deleteBussgeld() {
+        const id = Number(document.getElementById('bgId').value); if (!id) return;
+        fetch(`https://${GetParentResourceName()}/deleteBussgeld`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id })
+        }).then(() => { showNotice(UI.notice_bussgeld_deleted); resetBussgeldForm(); loadBussgelder(); });
+    }
+
+    // ==================== EINSATZBERICHTE ====================
+    function loadEinsaetze() {
+        fetch(`https://${GetParentResourceName()}/getEinsatzberichte`, { method: 'POST' })
+            .then(r => r.json()).then(d => { einsaetzeCache = d || []; renderEinsaetze(); });
+    }
+    function renderEinsaetze() {
+        const q = document.getElementById('searchEinsatz').value.toLowerCase();
+        const box = document.getElementById('einsatzList'); box.innerHTML = "";
+        einsaetzeCache.filter(e => e.title.toLowerCase().includes(q) || e.location.toLowerCase().includes(q)).forEach(e => {
+            const closed = e.status === 'Abgeschlossen';
+            const statusLabel = closed ? UI.status_closed : (e.status === 'Laufend' ? UI.status_active : UI.status_followup);
+            box.innerHTML += `<div class="list-item" onclick="editEinsatz(${e.id})">
+                <div><div style="font-weight:bold; font-size:12px;">${e.title}</div><div style="font-size:10px; color:#94a3b8;">${e.location} | ${e.date}</div></div>
+                <span class="badge ${closed ? 'badge-blue' : 'badge-open'}">${statusLabel}</span>
+            </div>`;
+        });
+    }
+    function editEinsatz(id) {
+        const e = einsaetzeCache.find(x => x.id === id); if (!e) return;
+        document.getElementById('einId').value = e.id;
+        document.getElementById('einTitle').value = e.title;
+        document.getElementById('einDate').value = e.date;
+        document.getElementById('einLocation').value = e.location;
+        document.getElementById('einUnits').value = e.units;
+        document.getElementById('einStatus').value = e.status;
+        document.getElementById('einReport').value = e.report;
+        document.getElementById('btnDelEinsatz').style.display = "block";
+    }
+    function resetEinsatzForm() {
+        ['einId','einTitle','einLocation','einUnits','einReport'].forEach(id => document.getElementById(id).value = "");
+        document.getElementById('einDate').value = new Date().toLocaleDateString();
+        document.getElementById('einStatus').value = "Abgeschlossen";
+        document.getElementById('btnDelEinsatz').style.display = "none";
+    }
+    function saveEinsatz() {
+        const data = {
+            id: document.getElementById('einId').value ? Number(document.getElementById('einId').value) : null,
+            title: document.getElementById('einTitle').value.trim(),
+            date: document.getElementById('einDate').value.trim() || new Date().toLocaleDateString(),
+            location: document.getElementById('einLocation').value.trim(),
+            units: document.getElementById('einUnits').value.trim(),
+            lead_officer: currentOfficer,
+            status: document.getElementById('einStatus').value,
+            report: document.getElementById('einReport').value.trim()
+        };
+        if (!data.title) { showNotice(UI.notice_einsatz_req); return; }
+        fetch(`https://${GetParentResourceName()}/saveEinsatzbericht`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+        }).then(() => { showNotice(UI.notice_einsatz_saved); resetEinsatzForm(); loadEinsaetze(); });
+    }
+    function deleteEinsatz() {
+        const id = Number(document.getElementById('einId').value); if (!id) return;
+        fetch(`https://${GetParentResourceName()}/deleteEinsatzbericht`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id })
+        }).then(() => { showNotice(UI.notice_einsatz_deleted); resetEinsatzForm(); loadEinsaetze(); });
+    }
+
+    // ==================== MITARBEITER IM DIENST ====================
+    function loadDutyEmployees() {
+        const box = document.getElementById('dutyList');
+        box.innerHTML = `<p style="color:#94a3b8; font-size:12px;">${UI.loading_units || ''}</p>`;
+        fetch(`https://${GetParentResourceName()}/getDutyEmployees`, { method: 'POST' })
+            .then(r => r.json()).then(list => {
+                box.innerHTML = "";
+                if (!list || !list.length) {
+                    box.innerHTML = `<p style="color:#64748b; font-size:12px;">${UI.no_duty || ''}</p>`;
+                    return;
+                }
+                list.forEach(emp => {
+                    box.innerHTML += `<div class="list-item" style="cursor:default;">
+                        <div>
+                            <div style="font-weight:bold; font-size:13px;">[${emp.callsign}] ${emp.name}</div>
+                            <div style="font-size:11px; color:#94a3b8;">${emp.rank} | ${UI.phone_prefix}: ${emp.phone}</div>
+                        </div>
+                        <span class="badge ${emp.onduty ? 'badge-blue' : 'badge-ok'}">${emp.onduty ? UI.on_duty : UI.off_duty}</span>
+                    </div>`;
+                });
+            });
     }
 
     document.onkeyup = (e) => {
         if (e.key === "Escape") {
-            if (document.getElementById('crimeDetailModal').style.display === "flex") {
-                closeCrimeDetailModal();
-            } else if (document.getElementById('akteModal').style.display === "flex") {
-                closeAkteModal();
-            } else {
-                closeUI();
-            }
+            if (document.getElementById('crimeDetailModal').style.display === "flex") closeCrimeDetailModal();
+            else if (document.getElementById('akteModal').style.display === "flex") closeAkteModal();
+            else closeUI();
         }
     };
 </script>
