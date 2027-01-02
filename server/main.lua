@@ -1,6 +1,115 @@
 local QBCore = exports['qb-core']:GetCoreObject()
 
 -- =========================================================
+-- AUTH HELPERS
+-- =========================================================
+local function normalizeName(name)
+    return string.lower((name or ''):gsub('%s+', ' '):match('^%s*(.-)%s*$'))
+end
+
+local function hashPassword(citizenid, password)
+    local raw = tostring(citizenid or '') .. ':copnet_salt_v1:' .. tostring(password or '')
+    return tostring(GetHashKey(raw))
+end
+
+local function getConfiguredPassword(fullName)
+    local authCfg = (Config and Config.Auth) or {}
+    local map = authCfg.OfficerPasswords or {}
+    local target = normalizeName(fullName)
+
+    for k, v in pairs(map) do
+        if normalizeName(k) == target and tostring(v) ~= '' then
+            return tostring(v)
+        end
+    end
+
+    return tostring(authCfg.DefaultPassword or 'LSPD')
+end
+
+-- =========================================================
+-- AUTH CALLBACKS
+-- =========================================================
+QBCore.Functions.CreateCallback('copnet:server:login', function(source, cb, username, password)
+    local Player = QBCore.Functions.GetPlayer(source)
+    if not Player or not Player.PlayerData.job or Player.PlayerData.job.name ~= 'police' then
+        cb({ ok = false, message = L('no_access') })
+        return
+    end
+
+    local authCfg = (Config and Config.Auth) or {}
+    if authCfg.Enabled == false then
+        cb({ ok = true, message = L('auth_success') })
+        return
+    end
+
+    local char = Player.PlayerData.charinfo or {}
+    local fullName = (char.firstname or '') .. ' ' .. (char.lastname or '')
+    local expectedName = normalizeName(fullName)
+    local inputName = normalizeName(username)
+    local citizenid = Player.PlayerData.citizenid
+
+    if inputName == '' or inputName ~= expectedName or not password or password == '' then
+        cb({ ok = false, message = L('auth_invalid') })
+        return
+    end
+
+    local row = exports.oxmysql:singleSync(
+        'SELECT password_hash FROM copnet_users WHERE citizenid = ? LIMIT 1',
+        { citizenid }
+    )
+
+    if row and row.password_hash and row.password_hash ~= '' then
+        local givenHash = hashPassword(citizenid, password)
+        if row.password_hash == givenHash or row.password_hash == tostring(password) then
+            cb({ ok = true, message = L('auth_success') })
+        else
+            cb({ ok = false, message = L('auth_invalid') })
+        end
+        return
+    end
+
+    local expectedPass = getConfiguredPassword(fullName)
+    if tostring(password) == expectedPass then
+        cb({ ok = true, message = L('auth_success') })
+    else
+        cb({ ok = false, message = L('auth_invalid') })
+    end
+end)
+
+QBCore.Functions.CreateCallback('copnet:server:changePassword', function(source, cb, newPassword)
+    local Player = QBCore.Functions.GetPlayer(source)
+    if not Player or not Player.PlayerData.job or Player.PlayerData.job.name ~= 'police' then
+        cb({ ok = false, message = L('no_access') })
+        return
+    end
+
+    local authCfg = (Config and Config.Auth) or {}
+    if authCfg.AllowCustomPassword == false then
+        cb({ ok = false, message = L('auth_required') })
+        return
+    end
+
+    local minLen = tonumber(authCfg.MinPasswordLength) or 4
+    if type(newPassword) ~= 'string' or #newPassword < minLen then
+        cb({ ok = false, message = L('password_too_short') })
+        return
+    end
+
+    local char = Player.PlayerData.charinfo or {}
+    local fullName = (char.firstname or '') .. ' ' .. (char.lastname or '')
+    local citizenid = Player.PlayerData.citizenid
+    local pwHash = hashPassword(citizenid, newPassword)
+
+    exports.oxmysql:execute([[
+        INSERT INTO copnet_users (citizenid, username, password_hash)
+        VALUES (?, ?, ?)
+        ON DUPLICATE KEY UPDATE username = VALUES(username), password_hash = VALUES(password_hash)
+    ]], { citizenid, fullName, pwHash })
+
+    cb({ ok = true, message = L('password_changed') })
+end)
+
+-- =========================================================
 -- AKTEN
 -- =========================================================
 QBCore.Functions.CreateCallback('copnet:server:getAllAkten', function(source, cb)
@@ -169,6 +278,56 @@ end)
 
 RegisterNetEvent('copnet:server:deleteEinsatzbericht', function(id)
     exports.oxmysql:execute('DELETE FROM copnet_einsatzberichte WHERE id = ?', { id })
+end)
+
+-- =========================================================
+-- ILLEGALES (DROGENFELDER, LABORE, WAFFENWERKBANK ETC.)
+-- =========================================================
+QBCore.Functions.CreateCallback('copnet:server:getIllegales', function(source, cb)
+    local result = exports.oxmysql:querySync('SELECT * FROM copnet_illegales ORDER BY id DESC')
+    cb(result or {})
+end)
+
+RegisterNetEvent('copnet:server:saveIllegales', function(data)
+    if not data or (data.title or '') == '' then return end
+    if data.id then
+        exports.oxmysql:execute([[
+            UPDATE copnet_illegales
+            SET category = ?, title = ?, location = ?, coords = ?, suspect = ?, officer = ?, date = ?, status = ?, notes = ?
+            WHERE id = ?
+        ]], {
+            data.category or 'Drogenfeld',
+            data.title,
+            data.location or '',
+            data.coords or '',
+            data.suspect or '',
+            data.officer or '',
+            data.date or '',
+            data.status or 'Aktiv',
+            data.notes or '',
+            data.id
+        })
+    else
+        exports.oxmysql:insert([[
+            INSERT INTO copnet_illegales (category, title, location, coords, suspect, officer, date, status, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ]], {
+            data.category or 'Drogenfeld',
+            data.title,
+            data.location or '',
+            data.coords or '',
+            data.suspect or '',
+            data.officer or '',
+            data.date or '',
+            data.status or 'Aktiv',
+            data.notes or ''
+        })
+    end
+end)
+
+RegisterNetEvent('copnet:server:deleteIllegales', function(id)
+    if not id then return end
+    exports.oxmysql:execute('DELETE FROM copnet_illegales WHERE id = ?', { id })
 end)
 
 -- =========================================================

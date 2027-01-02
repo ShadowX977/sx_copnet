@@ -77,6 +77,56 @@
             position: relative;
         }
 
+        /* LOGIN OVERLAY */
+        .login-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 14, 22, 0.97);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .login-box {
+            width: 380px;
+            background: #121926;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+        }
+        .login-box h2 {
+            color: #60a5fa;
+            font-size: 18px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            text-align: center;
+        }
+        .login-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            text-align: center;
+        }
+        .login-error {
+            display: none;
+            background: #2c1215;
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 7px 10px;
+            border-radius: 4px;
+            font-size: 11px;
+            text-align: center;
+        }
+        .login-hint {
+            font-size: 10px;
+            color: #64748b;
+            text-align: center;
+        }
+
         .sidebar {
             width: 220px;
             background: rgba(15, 20, 28, 0.97);
@@ -345,6 +395,7 @@
         .record-title { font-size: 12px; font-weight: bold; color: #f1f5f9; margin-top: 2px; }
         .add-crime-box { background: #161e2b; border: 1px solid #263244; padding: 8px; border-radius: 6px; display: flex; flex-direction: column; gap: 5px; }
         .crime-detail-window { width: 580px; height: 480px; background: #0f141c; border: 2px solid #334155; border-radius: 8px; display: flex; flex-direction: column; color: #e2e8f0; padding: 18px; }
+        .pw-window { width: 420px; background: #0f141c; border: 2px solid #334155; border-radius: 8px; display: flex; flex-direction: column; color: #e2e8f0; padding: 18px; gap: 10px; }
 
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: #0f141c; }
@@ -358,6 +409,26 @@
     <div class="tablet-camera"></div>
 
     <div class="tablet-screen">
+        <!-- LOGIN OVERLAY -->
+        <div class="login-overlay" id="loginOverlay">
+            <div class="login-box">
+                <h2 id="loginTitle">CopNet Login</h2>
+                <div class="login-sub" id="loginSub">Bitte mit Dienstnamen und Passwort anmelden</div>
+                <div class="login-error" id="loginError"></div>
+                <div class="form-group">
+                    <label id="lblLoginUser">Benutzername (Name vom Cop)</label>
+                    <input type="text" id="loginUsername" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label id="lblLoginPass">Passwort</label>
+                    <input type="password" id="loginPassword" placeholder="Passwort eingeben..." autocomplete="off">
+                </div>
+                <button id="btnLoginSubmit" onclick="submitLogin()">Anmelden</button>
+                <div class="login-hint" id="loginHint">Erstlogin mit Standardpasswort aus der Config. Danach eigenes Passwort speicherbar.</div>
+                <button class="btn-secondary" onclick="closeUI()">[X]</button>
+            </div>
+        </div>
+
         <aside class="sidebar">
             <div class="brand-box">
                 <h2>CopNet OS</h2>
@@ -369,11 +440,13 @@
             <button class="nav-btn" data-tab="gesetze" onclick="switchTab('gesetze', this)">Gesetzesbücher</button>
             <button class="nav-btn" data-tab="bussgeld" onclick="switchTab('bussgeld', this)">Bußgeldkatalog</button>
             <button class="nav-btn" data-tab="einsatz" onclick="switchTab('einsatz', this)">Einsatzberichte</button>
+            <button class="nav-btn" data-tab="illegales" onclick="switchTab('illegales', this)">Illegales</button>
             <button class="nav-btn" data-tab="dienst" onclick="switchTab('dienst', this)">Im Dienst</button>
 
             <div class="sidebar-footer">
                 <span style="font-size:10px; color:#64748b; text-align:center;" id="clockDisplay">00:00</span>
-                <button class="btn-danger" id="btnLogout" onclick="closeUI()">Abmelden</button>
+                <button class="btn-secondary" id="btnChangePw" onclick="openPwModal()">Passwort</button>
+                <button class="btn-danger" id="btnLogout" onclick="logoutUI()">Abmelden</button>
             </div>
         </aside>
 
@@ -582,7 +655,76 @@
                 </div>
             </section>
 
-            <!-- 6. MITARBEITER IM DIENST -->
+            <!-- 6. ILLEGALES -->
+            <section id="view-illegales" class="view-container">
+                <div class="split-view">
+                    <div class="split-left">
+                        <div class="form-row">
+                            <input type="text" id="searchIllegal" placeholder="Drogenfeld, Labor, Ort suchen..." style="flex:1;" onkeyup="renderIllegales()">
+                            <button id="btnNewIllegal" onclick="resetIllegalForm()">+ Neu</button>
+                        </div>
+                        <div class="list-box" id="illegalesList"></div>
+                    </div>
+                    <div class="split-right">
+                        <h4 id="illegalesFormTitle">Illegales Objekt erfassen / bearbeiten</h4>
+                        <input type="hidden" id="illId">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="lblIllCategory">Kategorie</label>
+                                <select id="illCategory">
+                                    <option value="Drogenfeld">Drogenfeld</option>
+                                    <option value="Labor">Labor</option>
+                                    <option value="Waffenwerkbank">Waffenwerkbank</option>
+                                    <option value="Schwarzmarkt">Schwarzmarkt</option>
+                                    <option value="Sonstiges">Sonstiges</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label id="lblIllStatus">Status</label>
+                                <select id="illStatus">
+                                    <option value="Aktiv">Aktiv</option>
+                                    <option value="Zugriff geplant">Zugriff geplant</option>
+                                    <option value="Ausgehoben">Ausgehoben</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label id="lblIllTitle">Bezeichnung</label>
+                            <input type="text" id="illTitle" placeholder="z.B. Meth-Labor Sandy Shores">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="lblIllLocation">Einsatzort</label>
+                                <input type="text" id="illLocation" placeholder="z.B. Sandy Shores">
+                            </div>
+                            <div class="form-group">
+                                <label id="lblIllCoords">Koordinaten / GPS</label>
+                                <input type="text" id="illCoords" placeholder="z.B. X: 1420.5, Y: -2150.2">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label id="lblIllSuspect">Verdächtige / Gruppierung</label>
+                                <input type="text" id="illSuspect" placeholder="Name / Gang / Kartell">
+                            </div>
+                            <div class="form-group" style="flex:0.7;">
+                                <label id="lblIllDate">Datum</label>
+                                <input type="text" id="illDate" placeholder="TT.MM.JJJJ">
+                            </div>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label id="lblIllNotes">Ermittlungsnotizen / Beweise</label>
+                            <textarea id="illNotes" placeholder="Details, Beobachtungen, Beweise..." style="flex:1; resize:none;"></textarea>
+                        </div>
+                        <div class="form-row" style="justify-content:space-between;">
+                            <button class="btn-danger" id="btnDelIllegal" onclick="deleteIllegal()" style="display:none;">Löschen</button>
+                            <button id="btnSaveIllegal" onclick="saveIllegal()">Eintrag Speichern</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. MITARBEITER IM DIENST -->
             <section id="view-dienst" class="view-container">
                 <div class="form-row" style="justify-content:space-between;">
                     <span style="font-size:12px; color:#94a3b8;" id="dutyHeader">Aktive LSPD-Einheiten (Live-Abruf)</span>
@@ -594,6 +736,25 @@
     </div>
 
     <div class="tablet-power" id="btnPowerClose" onclick="closeUI()" title="Tablet schließen"></div>
+</div>
+
+<!-- PASSWORT MODAL -->
+<div class="modal-overlay" id="pwModal" style="z-index:180;">
+    <div class="pw-window">
+        <div class="akte-header" style="margin-bottom:4px;">
+            <h3 id="pwModalTitle">EIGENES PASSWORT FESTLEGEN</h3>
+            <span class="close-btn" id="btnClosePwModal" onclick="closePwModal()">[Schließen]</span>
+        </div>
+        <div class="form-group">
+            <label id="lblPwNew">Neues Passwort</label>
+            <input type="password" id="pwNewInput" placeholder="••••">
+        </div>
+        <div class="form-group">
+            <label id="lblPwConfirm">Passwort bestätigen</label>
+            <input type="password" id="pwConfirmInput" placeholder="••••">
+        </div>
+        <button id="btnSavePw" onclick="saveCustomPassword()">Passwort speichern</button>
+    </div>
 </div>
 
 <!-- AKTEN-MODAL -->
@@ -708,6 +869,10 @@
     let currentLang = "de";
     let UI = {};
     let currentOfficer = "Officer";
+    let authEnabled = true;
+    let allowCustomPassword = true;
+    let isAuthenticated = false;
+
     let currentAkte = null;
     let allAktenCache = [];
     let selectedCrimeIndex = null;
@@ -715,6 +880,7 @@
     let gesetzeCache = [];
     let bussgelderCache = [];
     let einsaetzeCache = [];
+    let illegalesCache = [];
     let activeTab = "akten";
 
     function updateClock() {
@@ -739,6 +905,21 @@
             const t = btn.getAttribute('data-tab');
             if (UI['nav_' + t]) btn.innerText = UI['nav_' + t];
         });
+
+        setText('loginTitle', UI.login_title);
+        setText('loginSub', UI.login_sub);
+        setText('lblLoginUser', UI.login_user);
+        setText('lblLoginPass', UI.login_pass);
+        setPh('loginPassword', UI.login_pass_ph);
+        setText('btnLoginSubmit', UI.login_btn);
+        setText('loginHint', UI.login_hint);
+
+        setText('btnChangePw', UI.change_pw_btn);
+        setText('pwModalTitle', UI.pw_modal_title);
+        setText('lblPwNew', UI.pw_new);
+        setText('lblPwConfirm', UI.pw_confirm);
+        setText('btnSavePw', UI.pw_save);
+        setText('btnClosePwModal', UI.close_modal);
 
         setText('btnLogout', UI.logout);
         setTitle('btnPowerClose', UI.close_title);
@@ -812,6 +993,26 @@
         setText('btnDelEinsatz', UI.delete_btn);
         setText('btnSaveEinsatz', UI.save_einsatz);
 
+        setPh('searchIllegal', UI.search_illegal);
+        setText('btnNewIllegal', UI.new_btn);
+        setText('illegalesFormTitle', UI.illegales_form_title);
+        setText('lblIllCategory', UI.category);
+        setText('lblIllStatus', UI.status);
+        setText('lblIllTitle', UI.illegales_title_label);
+        setPh('illTitle', UI.illegales_title_ph);
+        setText('lblIllLocation', UI.location);
+        setPh('illLocation', UI.location_ph);
+        setText('lblIllCoords', UI.illegales_coords);
+        setPh('illCoords', UI.illegales_coords_ph);
+        setText('lblIllSuspect', UI.illegales_suspect);
+        setPh('illSuspect', UI.illegales_suspect_ph);
+        setText('lblIllDate', UI.date);
+        setPh('illDate', UI.date_ph);
+        setText('lblIllNotes', UI.illegales_notes);
+        setPh('illNotes', UI.illegales_notes_ph);
+        setText('btnDelIllegal', UI.delete_btn);
+        setText('btnSaveIllegal', UI.save_illegal);
+
         setText('dutyHeader', UI.duty_header);
         setText('btnRefreshDuty', UI.refresh);
 
@@ -882,6 +1083,18 @@
             ['Laufend', UI.status_active],
             ['Nachermittlung', UI.status_followup]
         ]);
+        setSelectOptions('illCategory', [
+            ['Drogenfeld', UI.illegales_cat_drug || 'Drogenfeld'],
+            ['Labor', UI.illegales_cat_lab || 'Labor'],
+            ['Waffenwerkbank', UI.illegales_cat_bench || 'Waffenwerkbank'],
+            ['Schwarzmarkt', UI.illegales_cat_market || 'Schwarzmarkt'],
+            ['Sonstiges', UI.illegales_cat_other || 'Sonstiges']
+        ]);
+        setSelectOptions('illStatus', [
+            ['Aktiv', UI.illegales_status_active || 'Aktiv'],
+            ['Zugriff geplant', UI.illegales_status_raid || 'Zugriff geplant'],
+            ['Ausgehoben', UI.illegales_status_seized || 'Ausgehoben']
+        ]);
         setSelectOptions('crimeStatus', [
             ['Offen', UI.status_open],
             ['Abgeschlossen', UI.status_closed]
@@ -895,14 +1108,97 @@
     window.addEventListener('message', (e) => {
         if (e.data.action === "open") {
             currentOfficer = e.data.officerName || "Officer";
+            authEnabled = e.data.authEnabled !== false;
+            allowCustomPassword = e.data.allowCustomPassword !== false;
+            isAuthenticated = e.data.authenticated === true || !authEnabled;
+
             applyLocale(e.data.ui, e.data.locale);
             resetAll();
+
+            document.getElementById('btnChangePw').style.display = (authEnabled && allowCustomPassword) ? 'block' : 'none';
             document.body.style.display = "flex";
-            loadMainPersonList();
+
+            if (isAuthenticated) {
+                document.getElementById('loginOverlay').style.display = 'none';
+                loadMainPersonList();
+            } else {
+                document.getElementById('loginUsername').value = currentOfficer;
+                document.getElementById('loginPassword').value = "";
+                document.getElementById('loginError').style.display = 'none';
+                document.getElementById('loginOverlay').style.display = 'flex';
+                setTimeout(() => document.getElementById('loginPassword').focus(), 100);
+            }
         }
     });
 
+    // ==================== AUTH ====================
+    function submitLogin() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const errBox = document.getElementById('loginError');
+        errBox.style.display = 'none';
+
+        fetch(`https://${GetParentResourceName()}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res && res.ok) {
+                isAuthenticated = true;
+                document.getElementById('loginOverlay').style.display = 'none';
+                document.getElementById('loginPassword').value = "";
+                loadMainPersonList();
+            } else {
+                errBox.innerText = (res && res.message) || "Login fehlgeschlagen!";
+                errBox.style.display = 'block';
+            }
+        });
+    }
+
+    document.getElementById('loginPassword').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitLogin();
+    });
+
+    function openPwModal() {
+        document.getElementById('pwNewInput').value = "";
+        document.getElementById('pwConfirmInput').value = "";
+        document.getElementById('pwModal').style.display = 'flex';
+    }
+    function closePwModal() {
+        document.getElementById('pwModal').style.display = 'none';
+    }
+    function saveCustomPassword() {
+        const p1 = document.getElementById('pwNewInput').value;
+        const p2 = document.getElementById('pwConfirmInput').value;
+        if (!p1 || p1 !== p2) {
+            showNotice(UI.notice_pw_mismatch || "Passwörter stimmen nicht überein!");
+            return;
+        }
+        fetch(`https://${GetParentResourceName()}/changePassword`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ newPassword: p1 })
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res && res.ok) {
+                closePwModal();
+                showNotice(UI.notice_pw_changed || "Passwort gespeichert.");
+            }
+        });
+    }
+
+    function logoutUI() {
+        isAuthenticated = false;
+        document.body.style.display = "none";
+        resetAll();
+        fetch(`https://${GetParentResourceName()}/logout`, { method: 'POST' });
+    }
+
     function switchTab(tab, btn) {
+        if (!isAuthenticated) return;
         activeTab = tab;
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
@@ -916,6 +1212,7 @@
         if (tab === 'gesetze') loadGesetze();
         if (tab === 'bussgeld') loadBussgelder();
         if (tab === 'einsatz') loadEinsaetze();
+        if (tab === 'illegales') loadIllegales();
         if (tab === 'dienst') loadDutyEmployees();
     }
 
@@ -924,6 +1221,7 @@
         hideNotice();
         closeAkteModal();
         closeCrimeDetailModal();
+        closePwModal();
     }
 
     function closeUI() {
@@ -1299,6 +1597,75 @@
         }).then(() => { showNotice(UI.notice_einsatz_deleted); resetEinsatzForm(); loadEinsaetze(); });
     }
 
+    // ==================== ILLEGALES ====================
+    function loadIllegales() {
+        fetch(`https://${GetParentResourceName()}/getIllegales`, { method: 'POST' })
+            .then(r => r.json()).then(d => { illegalesCache = d || []; renderIllegales(); });
+    }
+    function renderIllegales() {
+        const q = document.getElementById('searchIllegal').value.toLowerCase();
+        const box = document.getElementById('illegalesList'); box.innerHTML = "";
+        illegalesCache.filter(it =>
+            (it.title || '').toLowerCase().includes(q) ||
+            (it.category || '').toLowerCase().includes(q) ||
+            (it.location || '').toLowerCase().includes(q) ||
+            (it.suspect || '').toLowerCase().includes(q)
+        ).forEach(it => {
+            const badgeClass = it.status === 'Ausgehoben' ? 'badge-blue' : (it.status === 'Zugriff geplant' ? 'badge-wanted' : 'badge-open');
+            box.innerHTML += `<div class="list-item" onclick="editIllegal(${it.id})">
+                <div>
+                    <div style="font-weight:bold; font-size:12px;">${it.title}</div>
+                    <div style="font-size:10px; color:#94a3b8;">${it.category} | ${it.location || UI.unknown}</div>
+                </div>
+                <span class="badge ${badgeClass}">${it.status}</span>
+            </div>`;
+        });
+    }
+    function editIllegal(id) {
+        const it = illegalesCache.find(x => x.id === id); if (!it) return;
+        document.getElementById('illId').value = it.id;
+        document.getElementById('illCategory').value = it.category || 'Drogenfeld';
+        document.getElementById('illStatus').value = it.status || 'Aktiv';
+        document.getElementById('illTitle').value = it.title || '';
+        document.getElementById('illLocation').value = it.location || '';
+        document.getElementById('illCoords').value = it.coords || '';
+        document.getElementById('illSuspect').value = it.suspect || '';
+        document.getElementById('illDate').value = it.date || '';
+        document.getElementById('illNotes').value = it.notes || '';
+        document.getElementById('btnDelIllegal').style.display = "block";
+    }
+    function resetIllegalForm() {
+        ['illId','illTitle','illLocation','illCoords','illSuspect','illNotes'].forEach(id => document.getElementById(id).value = "");
+        document.getElementById('illCategory').value = "Drogenfeld";
+        document.getElementById('illStatus').value = "Aktiv";
+        document.getElementById('illDate').value = new Date().toLocaleDateString();
+        document.getElementById('btnDelIllegal').style.display = "none";
+    }
+    function saveIllegal() {
+        const data = {
+            id: document.getElementById('illId').value ? Number(document.getElementById('illId').value) : null,
+            category: document.getElementById('illCategory').value,
+            status: document.getElementById('illStatus').value,
+            title: document.getElementById('illTitle').value.trim(),
+            location: document.getElementById('illLocation').value.trim(),
+            coords: document.getElementById('illCoords').value.trim(),
+            suspect: document.getElementById('illSuspect').value.trim(),
+            officer: currentOfficer,
+            date: document.getElementById('illDate').value.trim() || new Date().toLocaleDateString(),
+            notes: document.getElementById('illNotes').value.trim()
+        };
+        if (!data.title) { showNotice(UI.notice_illegal_req || "Bezeichnung erforderlich!"); return; }
+        fetch(`https://${GetParentResourceName()}/saveIllegales`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+        }).then(() => { showNotice(UI.notice_illegal_saved || "Gespeichert."); resetIllegalForm(); loadIllegales(); });
+    }
+    function deleteIllegal() {
+        const id = Number(document.getElementById('illId').value); if (!id) return;
+        fetch(`https://${GetParentResourceName()}/deleteIllegales`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id })
+        }).then(() => { showNotice(UI.notice_illegal_deleted || "Gelöscht."); resetIllegalForm(); loadIllegales(); });
+    }
+
     // ==================== MITARBEITER IM DIENST ====================
     function loadDutyEmployees() {
         const box = document.getElementById('dutyList');
@@ -1324,7 +1691,8 @@
 
     document.onkeyup = (e) => {
         if (e.key === "Escape") {
-            if (document.getElementById('crimeDetailModal').style.display === "flex") closeCrimeDetailModal();
+            if (document.getElementById('pwModal').style.display === "flex") closePwModal();
+            else if (document.getElementById('crimeDetailModal').style.display === "flex") closeCrimeDetailModal();
             else if (document.getElementById('akteModal').style.display === "flex") closeAkteModal();
             else closeUI();
         }

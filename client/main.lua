@@ -1,13 +1,19 @@
 local QBCore = exports['qb-core']:GetCoreObject()
+local isAuthenticated = false
 
 RegisterCommand('copnet', function()
     local Player = QBCore.Functions.GetPlayerData()
     if Player and Player.job and Player.job.name == "police" then
         local langData = Locales[Config.Locale] or Locales.de
+        local fullName = (Player.charinfo.firstname or "") .. " " .. (Player.charinfo.lastname or "")
+        local authEnabled = (Config.Auth and Config.Auth.Enabled ~= false)
         SetNuiFocus(true, true)
         SendNUIMessage({
             action = "open",
-            officerName = (Player.charinfo.firstname or "") .. " " .. (Player.charinfo.lastname or ""),
+            officerName = fullName,
+            authEnabled = authEnabled,
+            allowCustomPassword = (Config.Auth and Config.Auth.AllowCustomPassword ~= false),
+            authenticated = (not authEnabled) or isAuthenticated,
             locale = Config.Locale,
             ui = langData.ui
         })
@@ -17,6 +23,36 @@ RegisterCommand('copnet', function()
 end)
 
 RegisterNUICallback('close', function(_, cb)
+    SetNuiFocus(false, false)
+    cb('ok')
+end)
+
+-- AUTH
+RegisterNUICallback('login', function(data, cb)
+    QBCore.Functions.TriggerCallback('copnet:server:login', function(res)
+        if res and res.ok then
+            isAuthenticated = true
+            QBCore.Functions.Notify(res.message or L('auth_success'), "success")
+            cb({ ok = true })
+        else
+            cb({ ok = false, message = (res and res.message) or L('auth_invalid') })
+        end
+    end, data and data.username or '', data and data.password or '')
+end)
+
+RegisterNUICallback('changePassword', function(data, cb)
+    QBCore.Functions.TriggerCallback('copnet:server:changePassword', function(res)
+        if res and res.ok then
+            QBCore.Functions.Notify(res.message or L('password_changed'), "success")
+        else
+            QBCore.Functions.Notify((res and res.message) or L('auth_invalid'), "error")
+        end
+        cb(res or { ok = false })
+    end, data and data.newPassword or '')
+end)
+
+RegisterNUICallback('logout', function(_, cb)
+    isAuthenticated = false
     SetNuiFocus(false, false)
     cb('ok')
 end)
@@ -162,6 +198,34 @@ RegisterNUICallback('deleteEinsatzbericht', function(data, cb)
     if data and data.id then
         TriggerServerEvent('copnet:server:deleteEinsatzbericht', data.id)
         QBCore.Functions.Notify(L('einsatz_deleted'), "primary")
+        cb({ success = true })
+    else
+        cb({ success = false })
+    end
+end)
+
+-- ILLEGALES
+RegisterNUICallback('getIllegales', function(_, cb)
+    QBCore.Functions.TriggerCallback('copnet:server:getIllegales', function(result)
+        cb(result or {})
+    end)
+end)
+
+RegisterNUICallback('saveIllegales', function(data, cb)
+    if data and data.title ~= "" then
+        TriggerServerEvent('copnet:server:saveIllegales', data)
+        QBCore.Functions.Notify(L('illegal_saved'), "success")
+        cb({ success = true })
+    else
+        QBCore.Functions.Notify(L('illegal_title_required'), "error")
+        cb({ success = false })
+    end
+end)
+
+RegisterNUICallback('deleteIllegales', function(data, cb)
+    if data and data.id then
+        TriggerServerEvent('copnet:server:deleteIllegales', data.id)
+        QBCore.Functions.Notify(L('illegal_deleted'), "primary")
         cb({ success = true })
     else
         cb({ success = false })
