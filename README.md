@@ -1,21 +1,36 @@
-# CopNet – Police & Records Tablet (Qbox)
+# CopNet OS — FiveM Qbox MDT / Tablet
 
-**CopNet** is a compact, multilingual MDT and records system for law enforcement (`police`) in FiveM (**Qbox**) powered by `oxmysql`. All essential police workflows are combined in a clean tablet interface.
+Compact CopNet tablet for FiveM (**Qbox / `qbx_core`** + `oxmysql`) with multi-language support (`DE`, `EN`, `FR`, `ES`), citizen records, criminal complaints, penal code, fine catalog, incident reports, live on-duty overview, the **Illegal** category (drug fields, labs, weapon workbenches, etc.), and a login system with custom password support.
+
+> **Default Password Notice:** On first login, the default password is **`LSPD`** (configured in `config.lua` under `Config.Auth.DefaultPassword`). Optionally, you can define fixed passwords per officer in `Config.Auth.OfficerPasswords`. After logging in, every officer can click **Password** in the sidebar to set their own custom password (stored hashed in `copnet_users`).
 
 ## Features
-- **Person Records:** Demographics (name, DOB, phone, job, address, business), wanted status, plus toggles for **weapon licenses** (small, large, hunting) and **driver/vehicle licenses** (car, truck, bike, plane, boat).
-- **Criminal Record:** Track offenses directly inside each profile with fine amount, jail units, date, status (*Open / Closed*), and case report notes.
-- **Criminal Complaints:** Create, filter, edit, and delete complaints including suspect, reporter, date, status, and description.
-- **Law Books:** Manage categories, paragraphs/sections, titles, and full law texts.
-- **Fine Catalog:** Maintain offenses with fines, jail time, and additional notes.
-- **Incident Reports:** Log operations with location, date, units involved, lead officer, and status.
-- **On-Duty Roster (Live):** Real-time list of online police officers with callsign, rank, phone number, and duty status.
-- **Multilingual:** Ready for German, English, French, and Spanish (`DE / EN / FR / ES`).
+
+- **Authentication & Passwords:** Login with username (officer name) and password, config default password, optional officer overrides, and custom passwords per `citizenid`.
+- **Citizen Records:** Personal data, warrant status, business/company, weapon & driver licenses, and criminal record with case reports.
+- **Criminal Complaints:** Create, search, edit, and delete complaints.
+- **Penal Code:** Manage categories, sections/paragraphs, and full statutory texts.
+- **Fine Catalog:** Maintain fines, jail units, and additional notes/measures.
+- **Incident Reports:** Document locations, involved units, status, and timelines.
+- **Illegal Sites & Labs:** Track drug fields, labs, weapon workbenches, black market spots, and other illegal locations including GPS/coordinates, suspect/group, and status (`Active`, `Raid Planned`, `Seized`).
+- **On Duty:** Live list of all `police` players including callsign, rank, phone number, and duty status.
+- **Multi-Language:** German (`de`), English (`en`), French (`fr`), Spanish (`es`).
 
 ## Requirements
-- `qbx_core` (Qbox Framework)
-- `oxmysql`
-- Database tables (`copnet_akten`, `copnet_anzeigen`, `copnet_gesetze`, `copnet_bussgelder`, `copnet_einsatzberichte`)
+
+- FiveM server with **Qbox** (`qbx_core` / QBCore bridge)
+- **oxmysql** (`@oxmysql/lib/MySQL.lua`)
+
+## Installation
+
+1. Place the resource into your `resources/` folder (e.g., `copnet`).
+2. Import `SQL.txt` into your MySQL/MariaDB database (including `copnet_illegales` and `copnet_users`).
+3. Adjust `config.lua` (locale and auth settings).
+4. Ensure `oxmysql` and `qbx_core` start before this resource in your `server.cfg`:
+   ```cfg
+   ensure oxmysql
+   ensure qbx_core
+   ensure copnet
 
 ## Usage
 - Command: `/copnet` (restricted to `police` job)
